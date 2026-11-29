@@ -9,7 +9,9 @@ mit Schnittstelle zum SAP-HCM-System des UCC Magdeburg.
 .
 ├── docs/                 Projektdokumentation (Ziel, Anforderungen, SAP-Schnittstelle, Styleguide)
 │   └── protokolle/       Besprechungsnotizen
-├── portal/               Der Prototyp – ein Ordner pro Seite
+├── hrportal/             Die SAPUI5-App (Fiori Generator, SAPUI5 1.148 LTS) – siehe hrportal/README.md
+├── portal/               Mockups und Seitenbeschreibungen – ein Ordner pro Seite
+│   ├── app/              Alte UI5-App, nach hrportal/ umgezogen – wird nach Abstimmung entfernt
 │   ├── shared/           Gemeinsamer Code aller Seiten (Farben, Kopfzeile, Navigation)
 │   ├── 00-styleguide/    Gestaltungsregeln als Mockup
 │   ├── 01-login/

@@ -1,0 +1,134 @@
+{
+  "_version": "1.86.0",
+  "sap.app": {
+    "id": "de.hsrm.hrportal",
+    "type": "application",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [""],
+      "fallbackLocale": ""
+    },
+    "applicationVersion": {
+      "version": "0.1.0"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:basic",
+      "version": "1.34.0",
+      "toolsId": "8eabbdd3-2cdf-41fd-bfae-a6d20b84e160"
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.148.13",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "de.hsrm.hrportal.i18n.i18n",
+          "supportedLocales": [""],
+          "fallbackLocale": ""
+        }
+      },
+      "users": {
+        "type": "sap.ui.model.json.JSONModel",
+        "uri": "model/users.json",
+        "preload": true
+      },
+      "tiles": {
+        "type": "sap.ui.model.json.JSONModel",
+        "uri": "model/tiles.json",
+        "preload": true
+      },
+      "permissions": {
+        "type": "sap.ui.model.json.JSONModel",
+        "uri": "model/permissions.json",
+        "preload": true
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "de.hsrm.hrportal.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        {
+          "name": "login",
+          "pattern": "",
+          "target": "login"
+        },
+        {
+          "name": "home",
+          "pattern": "home",
+          "target": "home"
+        },
+        {
+          "name": "notAuthorized",
+          "pattern": "kein-zugriff",
+          "target": "notAuthorized"
+        }
+      ],
+      "targets": {
+        "login": {
+          "id": "login",
+          "name": "Login"
+        },
+        "home": {
+          "id": "home",
+          "name": "Home"
+        },
+        "notAuthorized": {
+          "id": "notAuthorized",
+          "name": "NotAuthorized"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "de.hsrm.hrportal.view.App",
+      "type": "XML",
+      "id": "App",
+      "async": true
+    }
+  }
+}
