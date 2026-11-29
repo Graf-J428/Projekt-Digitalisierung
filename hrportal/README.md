@@ -22,7 +22,7 @@ Projekt Digitalisierung, Hochschule RheinMain (WiSe 2026/27).
 Self-Service-Portal für Mitarbeitende und Führungskräfte auf Basis von SAP HCM (ESS/MSS).
 
 Die App wurde mit dem **SAP Fiori Application Generator** (Template „Basic“) erstellt (KAN-37).
-Der bisherige Stand aus `portal/app` (Login, Startseite, Berechtigungen) wurde hierher übernommen.
+Der frühere Stand aus `portal/app` (Login, Startseite, Berechtigungen) wurde hierher übernommen; `portal/app` wurde danach entfernt.
 
 ## SAPUI5-Version
 
