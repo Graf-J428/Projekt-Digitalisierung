@@ -1,0 +1,23 @@
+{
+  "generationParameters": {
+    "generationDate": "Fri Nov 27 2026 20:55:08 GMT+0100 (Mitteleuropäische Normalzeit)",
+    "generatorPlatform": "CLI",
+    "serviceType": "None",
+    "metadataFilename": "",
+    "serviceUrl": "N/A",
+    "appName": "hrportal",
+    "appTitle": "HR-Portal",
+    "appDescription": "Self-Service-Portal für Mitarbeitende und Führungskräfte auf Basis von SAP HCM (ESS/MSS)",
+    "appNamespace": "de.hsrm",
+    "ui5Theme": "sap_horizon",
+    "ui5Version": "1.148.13",
+    "enableEslint": true,
+    "enableTypeScript": false,
+    "showMockDataInfo": false,
+    "generatorVersion": "1.34.0",
+    "template": "Basic",
+    "generatorName": "SAP Fiori Application Generator",
+    "entityRelatedConfig": [],
+    "launchText": "To launch the generated application, run the following from the generated application root folder:\n\n```\n    npm start\n```"
+  }
+}
