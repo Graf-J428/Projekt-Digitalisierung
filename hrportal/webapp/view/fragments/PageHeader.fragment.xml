@@ -1,0 +1,13 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core">
+	<!--
+		Gemeinsamer Seitenkopf aller Seiten: optionale Zeile darüber (z. B. Datum) und Seitentitel.
+		Erwartet in der View ein Modell "view" mit /title und optional /eyebrow.
+		Einbinden: <core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+	-->
+	<VBox class="hrPageHeader">
+		<Text text="{view>/eyebrow}" visible="{= !!${view>/eyebrow} }" class="hrEyebrow" />
+		<Title text="{view>/title}" level="H1" wrapping="true" class="hrPageTitle" />
+	</VBox>
+</core:FragmentDefinition>

@@ -1,0 +1,61 @@
+/*
+ * Marken-Anpassung der UI5-Standard-Bedienelemente (Schicht 2)
+ * ------------------------------------------------------------
+ * Wirkt nur, wenn in model/design.json "brand": "styleguide" steht
+ * (die Component setzt dann die Klasse "hrBrand" auf <html>).
+ * Mit "brand": "horizon" sieht alles wie das normale SAP-Fiori-Theme aus.
+ *
+ * Bewusst klein gehalten: Schrift, Hauptbutton, Links, Fokus.
+ * Alles andere (Felder, Tabs, Tabellen …) kommt aus dem UI5-Theme.
+ * Für eine vollständig eigene Optik ist ein eigenes Theme aus dem
+ * SAP UI Theme Designer der saubere Weg – dann wird diese Datei überflüssig.
+ *
+ * Hinweis: Hier werden einige UI5-interne Klassen (sapM…) angesprochen.
+ * Das ist nur in dieser Datei erlaubt, damit ein UI5-Update höchstens hier etwas bricht.
+ */
+
+/* Schrift aus dem Styleguide für Texte; Icons (SAP-icons) bleiben unberührt */
+html.hrBrand .sapUiBody,
+html.hrBrand .sapMText,
+html.hrBrand .sapMLabel,
+html.hrBrand .sapMTitle,
+html.hrBrand .sapMLnk,
+html.hrBrand .sapMBtnContent,
+html.hrBrand .sapMInputBaseInner,
+html.hrBrand .sapMSltLabel,
+html.hrBrand .sapMMsgStripMessage,
+html.hrBrand .sapMGTHdrTxt,
+html.hrBrand .sapMGTSubHdrTxt,
+html.hrBrand .sapTntNLIText,
+html.hrBrand .sapMITBText {
+	font-family: var(--font-sans);
+}
+
+/* Hauptbutton (type="Emphasized") in der Primärfarbe */
+html.hrBrand .sapMBtnInner.sapMBtnEmphasized {
+	background-color: var(--color-primary);
+	border-color: var(--color-primary);
+	color: var(--color-on-primary);
+	border-radius: var(--radius-control);
+}
+
+html.hrBrand .sapMBtnInner.sapMBtnEmphasized .sapMBtnContent,
+html.hrBrand .sapMBtnInner.sapMBtnEmphasized .sapUiIcon {
+	color: var(--color-on-primary);
+}
+
+html.hrBrand .sapMBtn:hover > .sapMBtnInner.sapMBtnEmphasized {
+	background-color: var(--color-primary-dark);
+	border-color: var(--color-primary-dark);
+}
+
+/* Links */
+html.hrBrand .sapMLnk:not(.sapMLnkDsbl) {
+	color: var(--color-primary);
+}
+
+/* Sichtbarer Fokusrahmen (Styleguide: 2 px, Primärfarbe) für eigene Bausteine */
+html.hrBrand .hrFocusable:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}

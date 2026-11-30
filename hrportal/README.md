@@ -65,10 +65,53 @@ Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout
 - Startseite mit Kacheln je nach Rolle (KAN-16)
 - Berechtigungsmatrix aus KAN-27 – `webapp/model/permissions.json`
 - Seite „Keine Berechtigung“ (KAN-51)
-- Schutz der Startseite ohne Login bzw. ohne Rolle (KAN-49, KAN-50)
+- Schutz aller Seiten ohne Login bzw. ohne Rolle (KAN-49, KAN-50) – zentral in `Component.js`
 - Logout (KAN-25, KAN-53, KAN-54) und automatischer Logout nach 5 Minuten ohne Aktivität
+- Grundgerüst für alle Seiten (KAN-83): Shell mit Kopfzeile und linker Navigation, Design-Tokens, Hell/Dunkel-Schalter
+- Platzhalter für die noch offenen Seiten (Meine Daten, Mitarbeiterverzeichnis, Urlaubsplan, Abwesenheiten, Zeiterfassung, Leistungsbeurteilungen, Reisekosten, Genehmigungen, Assistent)
 
-Routen: `#/` Login · `#/home` Startseite · `#/kein-zugriff` Keine Berechtigung
+| Route | Seite | Entwurf |
+|---|---|---|
+| `#/` | Login | `portal/01-login` |
+| `#/home` | Startseite | `portal/02-startseite` |
+| `#/mitarbeiterverzeichnis` | Mitarbeiterverzeichnis | `portal/03-mitarbeiterverzeichnis` |
+| `#/urlaubsplan` | Urlaubsplan | `portal/04-urlaubsplan` |
+| `#/abwesenheiten` | Abwesenheiten | `portal/05-abwesenheiten` |
+| `#/zeiterfassung` | Zeiterfassung | `portal/06-zeiterfassung` |
+| `#/meine-daten` | Meine Daten | `portal/07-meine-daten-ess` |
+| `#/genehmigungen` | Genehmigungen | `portal/08-genehmigungen-mss` |
+| `#/assistent` | Assistent | `portal/09-assistent-chatbot` |
+| `#/leistungsbeurteilungen` | Leistungsbeurteilungen | `portal/10-leistungsbeurteilungen` |
+| `#/reisekosten` | Reisekosten | `portal/11-reisekosten` |
+| `#/kein-zugriff` | Keine Berechtigung | – |
+
+## Design anpassen
+
+Die Oberfläche ist in Schichten aufgebaut. Für eine Design-Änderung wird nur die passende Schicht angefasst –
+Controller, Daten und Tests bleiben unverändert.
+
+| Was soll sich ändern? | Wo? |
+|---|---|
+| Farben, Schrift, Abstände, Radien der eigenen Bausteine | `webapp/css/tokens.css` (hell oben, dunkel im Block `html.hrDark`) |
+| Styleguide-Optik an/aus für UI5-Bedienelemente | `webapp/model/design.json` → `"brand": "styleguide"` oder `"horizon"` |
+| UI5-Theme (hell/dunkel) | `webapp/model/design.json` → `lightTheme`, `darkTheme` |
+| Schrift, Hauptbutton, Links der UI5-Bedienelemente | `webapp/css/brand.css` |
+| Kopfzeile oder Navigation (z. B. Navigation oben statt links) | `webapp/view/Shell.view.xml` |
+| Menüpunkte, Reihenfolge, Gruppen, Icons | `webapp/model/navigation.json` (Texte in `i18n.properties`) |
+| Seitenkopf aller Seiten (Datum + Titel) | `webapp/view/fragments/PageHeader.fragment.xml` |
+| Anordnung auf einer einzelnen Seite | die View der Seite in `webapp/view/` |
+
+Regeln für neue Seiten:
+
+1. Die Seite enthält nur ihren Inhalt: `<Page showHeader="false" class="hrPage">` → `<VBox class="hrPageContent">` → Fragment `PageHeader` → Inhalt. Kopfzeile und Navigation kommen aus der Shell.
+2. Nur UI5-Standard-Bedienelemente (z. B. `IconTabBar`, `form:SimpleForm`, `MessageStrip`, `Table`), kein eigenes HTML.
+3. Keine festen Farben, Größen oder Inline-Styles. Eigene Gestaltung nur über `hr…`-Klassen in `css/style.css`, die ausschließlich Variablen aus `tokens.css` nutzen.
+4. Was auf mehreren Seiten vorkommt (Profilkarte, Hinweise, Formular-Fußzeile), wird ein Fragment in `view/fragments/`.
+5. Alle Texte in `i18n.properties`, alle Daten in Modellen, Logik im Controller.
+6. Neue Seite anlegen: View + Controller erstellen und in `manifest.json` beim Target der Route `"name": "Placeholder"` durch den View-Namen ersetzen. Route, Navigation und Berechtigung sind schon vorhanden.
+
+Hell/Dunkel: Schalter oben rechts in der Kopfzeile. Ohne eigene Wahl folgt das Portal der Systemeinstellung (`followSystem`).
+Für eine vollständig eigene Optik aller UI5-Bedienelemente wäre ein eigenes Theme aus dem SAP UI Theme Designer der nächste Schritt; dann entfällt `brand.css`.
 
 ## Testbenutzer
 
@@ -81,11 +124,15 @@ Das Prototyp-Passwort wird im Team separat geteilt.
 webapp/
   index.html            Einstieg ohne Launchpad, lädt SAPUI5 (Theme sap_horizon)
   manifest.json         App-Konfiguration, Modelle, Routing
-  Component.js          Root-Component: Session, Berechtigungsprüfung, Inaktivitäts-Logout, Router
+  Component.js          Root-Component: Session, Seitenschutz, Design/Hell-Dunkel, Inaktivitäts-Logout, Router
   i18n/i18n.properties  Alle Texte der Oberfläche (Deutsch)
-  css/style.css         Eigene Styles
-  model/                Testdaten (users, tiles, permissions) und Geräte-Modell
-  view/                 XML-Views (App, Login, Home, NotAuthorized)
+  css/tokens.css        Design-Tokens (Farben, Schrift, Abstände) – hell und dunkel
+  css/brand.css         Styleguide-Anpassung der UI5-Bedienelemente (nur bei "brand": "styleguide")
+  css/style.css         Eigene Bausteine (hr…-Klassen), nur mit Tokens
+  fonts/                IBM Plex Sans/Mono (lokal, OFL-Lizenz)
+  model/                Testdaten (users, tiles, permissions), navigation.json, design.json, Geräte-Modell
+  view/                 XML-Views: App, Login, Shell (Rahmen), Home, Placeholder, NotAuthorized
+  view/fragments/       Wiederverwendbare Bausteine (PageHeader)
   controller/           Controller zu den Views
   test/                 Unit- (QUnit) und Integrationstests (OPA5)
 ui5.yaml                Konfiguration für npm start (inkl. fiori-tools-proxy für die spätere SAP-Anbindung)

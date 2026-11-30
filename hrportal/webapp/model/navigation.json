@@ -1,0 +1,31 @@
+{
+	"_hinweis": "Linke Navigation und Kopfzeilen-Ziele. key = Route in manifest.json, textKey = Text in i18n.properties, permission = Eintrag in permissions.json, mockup = Ordner unter portal/, ticket = Jira-Story. Reihenfolge/Gruppen hier ändern, nicht im Code.",
+	"sections": [
+		{
+			"items": [
+				{ "key": "home", "textKey": "navHome", "icon": "sap-icon://home", "permission": "home", "mockup": "02-startseite", "ticket": "" }
+			]
+		},
+		{
+			"titleKey": "navSectionPersonal",
+			"items": [
+				{ "key": "mitarbeiterverzeichnis", "textKey": "navMitarbeiterverzeichnis", "icon": "sap-icon://group", "permission": "verzeichnis", "mockup": "03-mitarbeiterverzeichnis", "ticket": "KAN-74" },
+				{ "key": "urlaubsplan", "textKey": "navUrlaubsplan", "icon": "sap-icon://calendar", "permission": "urlaub", "mockup": "04-urlaubsplan", "ticket": "KAN-75" },
+				{ "key": "abwesenheiten", "textKey": "navAbwesenheiten", "icon": "sap-icon://general-leave-request", "permission": "urlaub", "mockup": "05-abwesenheiten", "ticket": "KAN-72" },
+				{ "key": "zeiterfassung", "textKey": "navZeiterfassung", "icon": "sap-icon://history", "permission": "zeiten", "mockup": "06-zeiterfassung", "ticket": "KAN-76" },
+				{ "key": "leistungsbeurteilungen", "textKey": "navLeistungsbeurteilungen", "icon": "sap-icon://favorite", "permission": "leistung", "mockup": "10-leistungsbeurteilungen", "ticket": "" },
+				{ "key": "reisekosten", "textKey": "navReisekosten", "icon": "sap-icon://suitcase", "permission": "reisekosten", "mockup": "11-reisekosten", "ticket": "" }
+			]
+		},
+		{
+			"titleKey": "navSectionSelfService",
+			"items": [
+				{ "key": "meineDaten", "textKey": "navMeineDaten", "icon": "sap-icon://person-placeholder", "permission": "profil", "mockup": "07-meine-daten-ess", "ticket": "KAN-71" },
+				{ "key": "genehmigungen", "textKey": "navGenehmigungen", "icon": "sap-icon://approvals", "permission": "genehmigungen", "mockup": "08-genehmigungen-mss", "ticket": "KAN-73" }
+			]
+		}
+	],
+	"header": [
+		{ "key": "assistent", "textKey": "navAssistent", "icon": "sap-icon://discussion", "permission": "assistent", "mockup": "09-assistent-chatbot", "ticket": "" }
+	]
+}

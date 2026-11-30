@@ -1,0 +1,8 @@
+{
+	"_hinweis": "Design-Schalter (siehe README, Abschnitt 'Design anpassen'). brand: 'styleguide' = Farben/Schrift aus docs/04-styleguide.md, 'horizon' = reines SAP-Fiori-Aussehen. Die Themes sind UI5-Themes; darkModeDefault gilt nur, wenn der Benutzer noch nichts gewählt hat und followSystem false ist.",
+	"brand": "styleguide",
+	"lightTheme": "sap_horizon",
+	"darkTheme": "sap_horizon_dark",
+	"followSystem": true,
+	"darkModeDefault": false
+}

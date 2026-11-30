@@ -8,5 +8,8 @@
 	"team":          ["MSS", "HR"],
 	"genehmigungen": ["MSS", "HR"],
 	"teamKalender":  ["MSS", "HR"],
-	"admin":         ["HR"]
+	"admin":         ["HR"],
+	"leistung":      ["ESS", "MSS", "HR"],
+	"reisekosten":   ["ESS", "MSS", "HR"],
+	"assistent":     ["ESS", "MSS", "HR"]
 }
