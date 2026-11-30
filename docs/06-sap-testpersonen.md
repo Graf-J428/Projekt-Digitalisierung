@@ -58,8 +58,8 @@ Pflege in PA30, gültig ab 01.01.2026. Ein SAP-Benutzer kann nur mit einer Perso
 |---|---|---|---|---|
 | DEV204-028 | Dilara | 1110 (GF) | Führungskraft, sieht die Struktur darunter | ✅ angelegt |
 | offen | Ben | 1112 (Leiter Vertrieb) | Führungskraft, genehmigt | offen |
-| offen | Jamal | 1113 (Leiter Personal) | HR | offen |
-| offen | Milana | 1116 (SB Vertrieb 1) | Mitarbeiter, stellt Anträge | offen |
+| offen | Milana | 111 (Leiterin IT) | Führungskraft | offen |
+| offen | Jamal | 1116 (SB Vertrieb 1) | Mitarbeiter, stellt Anträge | offen |
 
 ## Offen
 
