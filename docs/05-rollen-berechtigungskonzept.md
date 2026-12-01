@@ -33,9 +33,9 @@ Druckversion: [05-rollen-berechtigungskonzept.docx](05-rollen-berechtigungskonze
 | Login | `/login` | öffentlich | öffentlich | öffentlich |
 | Startseite Mitarbeiter | `/home` | L | L | L |
 | Meine Daten | `/profil` | L, B (eigene) | L, B (eigene) | L, B (alle) |
-| Urlaubsantrag / Resturlaub | `/urlaub` | L, B (eigene) | L, B (eigene) | L, B (alle) |
+| Abwesenheiten (Urlaubsantrag / Resturlaub) | `/abwesenheiten` | L, B (eigene) | L, B (eigene) | L, B (alle) |
 | Zeiterfassung / PDF-Export | `/zeiten` | L, B (eigene) | L, B (eigene) | L (alle) |
-| Mitarbeiterverzeichnis | `/verzeichnis` | L | L | L |
+| Mitarbeiterverzeichnis | `/mitarbeiterverzeichnis` | L | L | L |
 | Startseite Führungskraft | `/team` | – | L (Team) | L (alle) |
 | Anträge genehmigen | `/genehmigungen` | – | G (Team) | L, G (alle) |
 | Teamkalender | `/team/kalender` | – | L (Team) | L (alle) |

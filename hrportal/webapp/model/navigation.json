@@ -1,5 +1,5 @@
 {
-	"_hinweis": "Linke Navigation und Kopfzeilen-Ziele. key = Route in manifest.json, textKey = Text in i18n.properties, permission = Eintrag in permissions.json, mockup = Ordner unter portal/, ticket = Jira-Story. Reihenfolge/Gruppen hier ändern, nicht im Code.",
+	"_hinweis": "Linke Navigation und Kopfzeilen-Ziele. key = Route in manifest.json, textKey = Text in i18n.properties, permission = Eintrag in permissions.json, mockup = Ordner unter portal/, ticket = Jira-Story. hidden = Seiten ohne eigenen Menüpunkt (navKey = welcher Menüpunkt markiert wird). Reihenfolge/Gruppen hier ändern, nicht im Code.",
 	"sections": [
 		{
 			"items": [
@@ -24,6 +24,9 @@
 				{ "key": "genehmigungen", "textKey": "navGenehmigungen", "icon": "sap-icon://approvals", "permission": "genehmigungen", "mockup": "08-genehmigungen-mss", "ticket": "KAN-73" }
 			]
 		}
+	],
+	"hidden": [
+		{ "key": "teamKalender", "textKey": "navTeamKalender", "icon": "sap-icon://calendar", "permission": "teamKalender", "mockup": "04-urlaubsplan", "ticket": "KAN-75", "navKey": "urlaubsplan" }
 	],
 	"header": [
 		{ "key": "assistent", "textKey": "navAssistent", "icon": "sap-icon://discussion", "permission": "assistent", "mockup": "09-assistent-chatbot", "ticket": "" }

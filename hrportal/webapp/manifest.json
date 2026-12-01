@@ -116,6 +116,11 @@
       "routes": [
         {
           "name": "login",
+          "pattern": "login",
+          "target": "login"
+        },
+        {
+          "name": "start",
           "pattern": "",
           "target": "login"
         },
@@ -131,7 +136,7 @@
         },
         {
           "name": "meineDaten",
-          "pattern": "meine-daten",
+          "pattern": "profil",
           "target": "meineDaten"
         },
         {
@@ -145,13 +150,18 @@
           "target": "urlaubsplan"
         },
         {
+          "name": "teamKalender",
+          "pattern": "team/kalender",
+          "target": "teamKalender"
+        },
+        {
           "name": "abwesenheiten",
           "pattern": "abwesenheiten",
           "target": "abwesenheiten"
         },
         {
           "name": "zeiterfassung",
-          "pattern": "zeiterfassung",
+          "pattern": "zeiten",
           "target": "zeiterfassung"
         },
         {
@@ -211,6 +221,13 @@
         },
         "urlaubsplan": {
           "id": "urlaubsplan",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "teamKalender": {
+          "id": "teamKalender",
           "name": "Placeholder",
           "parent": "shell",
           "controlId": "shellContent",

@@ -110,7 +110,7 @@ sap.ui.define([
 		 */
 		getNavItem: function (sKey) {
 			var oNav = this.getModel("navigation").getData();
-			var aAll = (oNav.header || []).slice();
+			var aAll = (oNav.header || []).concat(oNav.hidden || []);
 			(oNav.sections || []).forEach(function (oSection) {
 				aAll = aAll.concat(oSection.items || []);
 			});
@@ -126,7 +126,7 @@ sap.ui.define([
 		 */
 		_onRouteMatched: function (oEvent) {
 			var sRoute = oEvent.getParameter("name");
-			if (sRoute === "login") {
+			if (sRoute === "login" || sRoute === "start") {
 				return;
 			}
 			var oRouter = this.getRouter();

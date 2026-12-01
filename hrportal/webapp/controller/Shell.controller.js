@@ -37,7 +37,9 @@ sap.ui.define([
 					this._buildNavigation();
 					this._sBuiltFor = sUser;
 				}
-				this.byId("sideNavigation").setSelectedKey(sRoute);
+				// Seiten ohne eigenen Menüpunkt (z. B. Teamkalender) markieren ihren "navKey"
+				var oItem = oComponent.getNavItem(sRoute);
+				this.byId("sideNavigation").setSelectedKey(oItem && oItem.navKey || sRoute);
 			}.bind(this));
 		},
 

@@ -72,18 +72,21 @@ Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout
 
 | Route | Seite | Entwurf |
 |---|---|---|
-| `#/` | Login | `portal/01-login` |
+| `#/login` (auch `#/`) | Login | `portal/01-login` |
 | `#/home` | Startseite | `portal/02-startseite` |
 | `#/mitarbeiterverzeichnis` | Mitarbeiterverzeichnis | `portal/03-mitarbeiterverzeichnis` |
-| `#/urlaubsplan` | Urlaubsplan | `portal/04-urlaubsplan` |
+| `#/urlaubsplan` | Urlaubsplan (eigene Urlaube und Anträge) | `portal/04-urlaubsplan` |
+| `#/team/kalender` | Teamkalender (nur Führungskraft/HR) | `portal/04-urlaubsplan` |
 | `#/abwesenheiten` | Abwesenheiten | `portal/05-abwesenheiten` |
-| `#/zeiterfassung` | Zeiterfassung | `portal/06-zeiterfassung` |
-| `#/meine-daten` | Meine Daten | `portal/07-meine-daten-ess` |
+| `#/zeiten` | Zeiterfassung | `portal/06-zeiterfassung` |
+| `#/profil` | Meine Daten | `portal/07-meine-daten-ess` |
 | `#/genehmigungen` | Genehmigungen | `portal/08-genehmigungen-mss` |
 | `#/assistent` | Assistent | `portal/09-assistent-chatbot` |
 | `#/leistungsbeurteilungen` | Leistungsbeurteilungen | `portal/10-leistungsbeurteilungen` |
 | `#/reisekosten` | Reisekosten | `portal/11-reisekosten` |
 | `#/kein-zugriff` | Keine Berechtigung | – |
+
+Die Routen folgen der Berechtigungsmatrix in `docs/05-rollen-berechtigungskonzept.md` (KAN-27).
 
 ## Design anpassen
 

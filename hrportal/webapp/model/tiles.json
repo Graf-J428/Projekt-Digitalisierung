@@ -7,7 +7,7 @@
 		{ "permission": "verzeichnis",   "area": "self",    "route": "mitarbeiterverzeichnis", "title": "Mitarbeiterverzeichnis", "subtitle": "Kolleginnen und Kollegen",    "icon": "sap-icon://address-book" },
 		{ "permission": "team",          "area": "manager", "route": "",                       "title": "Mein Team",              "subtitle": "Team-Übersicht",              "icon": "sap-icon://group" },
 		{ "permission": "genehmigungen", "area": "manager", "route": "genehmigungen",          "title": "Genehmigungen",          "subtitle": "Anträge prüfen",              "icon": "sap-icon://approvals" },
-		{ "permission": "teamKalender",  "area": "manager", "route": "urlaubsplan",            "title": "Teamkalender",           "subtitle": "Abwesenheiten im Team",       "icon": "sap-icon://calendar" },
+		{ "permission": "teamKalender",  "area": "manager", "route": "teamKalender",           "title": "Teamkalender",           "subtitle": "Abwesenheiten im Team",       "icon": "sap-icon://calendar" },
 		{ "permission": "admin",         "area": "admin",   "route": "",                       "title": "Administration",         "subtitle": "Anträge und Rollen verwalten","icon": "sap-icon://action-settings" }
 	]
 }
