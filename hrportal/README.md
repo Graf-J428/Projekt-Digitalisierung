@@ -111,7 +111,8 @@ Regeln für neue Seiten:
 3. Keine festen Farben, Größen oder Inline-Styles. Eigene Gestaltung nur über `hr…`-Klassen in `css/style.css`, die ausschließlich Variablen aus `tokens.css` nutzen.
 4. Was auf mehreren Seiten vorkommt (Profilkarte, Hinweise, Formular-Fußzeile), wird ein Fragment in `view/fragments/`.
 5. Alle Texte in `i18n.properties`, alle Daten in Modellen, Logik im Controller.
-6. Neue Seite anlegen: View + Controller erstellen und in `manifest.json` beim Target der Route `"name": "Placeholder"` durch den View-Namen ersetzen. Route, Navigation und Berechtigung sind schon vorhanden.
+6. Berechtigungen nie im Code festlegen („wenn Rolle HR …“), sondern immer über `model/permissions.json` abfragen: Seitenzugriff regelt der Route Guard, feine Stufen (`.bearbeiten`, `.alle`, …) bindet die View an das Modell `access`, z. B. `visible="{access>/zeiten.bearbeiten}"`. Regeln: `docs/05-rollen-berechtigungskonzept.md`.
+7. Neue Seite anlegen: View + Controller erstellen und in `manifest.json` beim Target der Route `"name": "Placeholder"` durch den View-Namen ersetzen. Route, Navigation und Berechtigung sind schon vorhanden.
 
 Hell/Dunkel: Schalter oben rechts in der Kopfzeile. Ohne eigene Wahl folgt das Portal der Systemeinstellung (`followSystem`).
 Für eine vollständig eigene Optik aller UI5-Bedienelemente wäre ein eigenes Theme aus dem SAP UI Theme Designer der nächste Schritt; dann entfällt `brand.css`.

@@ -47,17 +47,42 @@ Druckversion: [05-rollen-berechtigungskonzept.docx](05-rollen-berechtigungskonze
 
 Die Matrix liegt zusätzlich als `webapp/model/permissions.json` im Code. Route Guard (KAN-49) und Rollenprüfung (KAN-50) lesen diese Datei aus.
 
+Die Datei hat zwei Ebenen (Entscheidung 01.12.2026):
+
+- **Schlüssel ohne Punkt** (z. B. `zeiten`): wer die Seite öffnen darf. Ohne passende Rolle leitet der Route Guard auf „Keine Berechtigung“ um.
+- **Schlüssel mit Punkt** (z. B. `zeiten.bearbeiten`): die feinen Stufen der Matrix innerhalb einer Seite.
+  - `.bearbeiten` / `.beantragen` / `.genehmigen`: B bzw. G aus der Matrix. Fehlt der Schlüssel für eine Rolle, darf sie nur lesen (L).
+  - `.alle`: Zugriff auf die Daten **aller** Mitarbeitenden. Ohne diesen Schlüssel sieht man nur eigene Daten (ESS) bzw. das eigene Team (MSS).
+
+Die Seiten fragen die Schlüssel ab: in Views über das Modell `access` (z. B. `visible="{access>/zeiten.bearbeiten}"`), im Code über `hasPermission("zeiten.bearbeiten")`. Regeln werden nur in dieser Datei geändert, nicht im Code der Seiten. Das Frontend blendet nur aus; der OData-Service prüft jeden Zugriff selbst.
+
+Die Schlüssel `leistung`, `reisekosten` und `assistent` gehören zu Seiten, die noch nicht in der Matrix oben stehen (vorläufig, Abstimmung offen).
+
 ```json
 {
-  "home":          ["ESS", "MSS", "HR"],
-  "profil":        ["ESS", "MSS", "HR"],
-  "urlaub":        ["ESS", "MSS", "HR"],
-  "zeiten":        ["ESS", "MSS", "HR"],
-  "verzeichnis":   ["ESS", "MSS", "HR"],
-  "team":          ["MSS", "HR"],
-  "genehmigungen": ["MSS", "HR"],
-  "teamKalender":  ["MSS", "HR"],
-  "admin":         ["HR"]
+  "home":                       ["ESS", "MSS", "HR"],
+  "profil":                     ["ESS", "MSS", "HR"],
+  "profil.bearbeiten":          ["ESS", "MSS", "HR"],
+  "profil.alle":                ["HR"],
+  "urlaub":                     ["ESS", "MSS", "HR"],
+  "urlaub.beantragen":          ["ESS", "MSS", "HR"],
+  "urlaub.alle":                ["HR"],
+  "zeiten":                     ["ESS", "MSS", "HR"],
+  "zeiten.bearbeiten":          ["ESS", "MSS"],
+  "zeiten.alle":                ["HR"],
+  "verzeichnis":                ["ESS", "MSS", "HR"],
+  "team":                       ["MSS", "HR"],
+  "team.alle":                  ["HR"],
+  "genehmigungen":              ["MSS", "HR"],
+  "genehmigungen.genehmigen":   ["MSS", "HR"],
+  "genehmigungen.alle":         ["HR"],
+  "teamKalender":               ["MSS", "HR"],
+  "teamKalender.alle":          ["HR"],
+  "admin":                      ["HR"],
+  "admin.bearbeiten":           ["HR"],
+  "leistung":                   ["ESS", "MSS", "HR"],
+  "reisekosten":                ["ESS", "MSS", "HR"],
+  "assistent":                  ["ESS", "MSS", "HR"]
 }
 ```
 

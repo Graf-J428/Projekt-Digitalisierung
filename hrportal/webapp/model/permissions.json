@@ -1,15 +1,36 @@
 {
-	"_hinweis": "Berechtigungsmatrix aus KAN-27 (docs/05-rollen-berechtigungskonzept.md): Route/Funktion -> erlaubte Rollen.",
-	"home":          ["ESS", "MSS", "HR"],
-	"profil":        ["ESS", "MSS", "HR"],
-	"urlaub":        ["ESS", "MSS", "HR"],
-	"zeiten":        ["ESS", "MSS", "HR"],
-	"verzeichnis":   ["ESS", "MSS", "HR"],
-	"team":          ["MSS", "HR"],
-	"genehmigungen": ["MSS", "HR"],
-	"teamKalender":  ["MSS", "HR"],
-	"admin":         ["HR"],
-	"leistung":      ["ESS", "MSS", "HR"],
-	"reisekosten":   ["ESS", "MSS", "HR"],
-	"assistent":     ["ESS", "MSS", "HR"]
+	"_hinweis": "Berechtigungsmatrix aus KAN-27 (docs/05-rollen-berechtigungskonzept.md): Schlüssel -> erlaubte Rollen. Ohne Punkt = Seite darf geöffnet werden. Mit Punkt = Funktion innerhalb der Seite (feine Stufe). '.alle' = Daten aller Mitarbeitenden statt nur eigene bzw. Team. In Views: visible=\"{access>/zeiten.bearbeiten}\", im Code: getOwnerComponent().hasPermission('zeiten.bearbeiten').",
+
+	"home":                     ["ESS", "MSS", "HR"],
+
+	"profil":                   ["ESS", "MSS", "HR"],
+	"profil.bearbeiten":        ["ESS", "MSS", "HR"],
+	"profil.alle":              ["HR"],
+
+	"urlaub":                   ["ESS", "MSS", "HR"],
+	"urlaub.beantragen":        ["ESS", "MSS", "HR"],
+	"urlaub.alle":              ["HR"],
+
+	"zeiten":                   ["ESS", "MSS", "HR"],
+	"zeiten.bearbeiten":        ["ESS", "MSS"],
+	"zeiten.alle":              ["HR"],
+
+	"verzeichnis":              ["ESS", "MSS", "HR"],
+
+	"team":                     ["MSS", "HR"],
+	"team.alle":                ["HR"],
+
+	"genehmigungen":            ["MSS", "HR"],
+	"genehmigungen.genehmigen": ["MSS", "HR"],
+	"genehmigungen.alle":       ["HR"],
+
+	"teamKalender":             ["MSS", "HR"],
+	"teamKalender.alle":        ["HR"],
+
+	"admin":                    ["HR"],
+	"admin.bearbeiten":         ["HR"],
+
+	"leistung":                 ["ESS", "MSS", "HR"],
+	"reisekosten":              ["ESS", "MSS", "HR"],
+	"assistent":                ["ESS", "MSS", "HR"]
 }

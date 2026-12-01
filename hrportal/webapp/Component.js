@@ -41,6 +41,10 @@ sap.ui.define([
 			// Session-Modell: merkt sich, wer angemeldet ist und welche Rollen er hat
 			this.setModel(new JSONModel(this.getEmptySession()), "session");
 
+			// Berechtigungen des angemeldeten Benutzers als true/false je Schlüssel aus permissions.json,
+			// damit Views direkt binden können, z. B. visible="{access>/zeiten.bearbeiten}"
+			this.setModel(new JSONModel({}), "access");
+
 			// Oberflächen-Zustand (z. B. Dunkelmodus), an den sich Views binden können
 			this.setModel(new JSONModel({ dark: false }), "ui");
 			// JSON-Modelle laden asynchron → Design erst setzen, wenn design.json da ist
@@ -176,6 +180,7 @@ sap.ui.define([
 				roles: oUser.roles.slice(),
 				roleText: sRoleText
 			});
+			this._updateAccess();
 			this._iLastActivity = Date.now();
 			this.getRouter().navTo("home", {}, true);
 		},
@@ -186,6 +191,7 @@ sap.ui.define([
 		 */
 		logout: function (bTimedOut) {
 			this.getModel("session").setData(this.getEmptySession(bTimedOut));
+			this._updateAccess();
 			this.getRouter().navTo("login", {}, true);
 		},
 
@@ -201,6 +207,22 @@ sap.ui.define([
 			return aRoles.some(function (sRole) {
 				return aAllowed.indexOf(sRole) !== -1;
 			});
+		},
+
+		/**
+		 * Füllt das Modell "access" neu: für jeden Schlüssel aus permissions.json
+		 * true/false für den angemeldeten Benutzer. Nach Login und Logout aufrufen.
+		 * Hinweis: Das Ausblenden im Frontend ersetzt nicht die Prüfung im OData-Service.
+		 */
+		_updateAccess: function () {
+			var oMatrix = this.getModel("permissions").getData() || {};
+			var oAccess = {};
+			Object.keys(oMatrix).forEach(function (sKey) {
+				if (sKey.charAt(0) !== "_") {
+					oAccess[sKey] = this.hasPermission(sKey);
+				}
+			}, this);
+			this.getModel("access").setData(oAccess);
 		},
 
 		/**
