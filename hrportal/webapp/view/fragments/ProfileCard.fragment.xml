@@ -1,0 +1,35 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core">
+	<!--
+		Profilkopf (Entwurf portal/07-meine-daten-ess): Avatar, Name, Planstelle · Org-Einheit,
+		Personalnummer, Eintritt, Führungskraft.
+		Erwartet das Modell "stammdaten" (siehe model/StammdatenService.js) und im Controller "formatter".
+		Wiederverwendbar z. B. für Mitarbeiterverzeichnis oder Genehmigungen.
+	-->
+	<FlexBox id="profileCard" class="hrCard hrProfileCard" alignItems="Center" wrap="Wrap">
+		<Avatar
+			initials="{parts: ['stammdaten>/Person/Vorna', 'stammdaten>/Person/Nachn'], formatter: '.formatter.initials'}"
+			displaySize="M"
+			class="hrProfileAvatar"
+			decorative="true" />
+		<VBox class="hrProfileName">
+			<Title id="profileName" text="{stammdaten>/Person/Vorna} {stammdaten>/Person/Nachn}" level="H2" wrapping="true" />
+			<Text text="{stammdaten>/Org/Plstx} · {stammdaten>/Org/Orgtx}" class="hrTextSecondary" />
+		</VBox>
+		<FlexBox class="hrProfileFacts" wrap="Wrap">
+			<VBox class="hrFact">
+				<Label text="{i18n>profilPernr}" />
+				<Text id="profilePernr" text="{stammdaten>/Pernr}" class="hrMono" />
+			</VBox>
+			<VBox class="hrFact">
+				<Label text="{i18n>profilEintritt}" />
+				<Text text="{path: 'stammdaten>/Org/Eintt', formatter: '.formatter.date'}" class="hrMono" />
+			</VBox>
+			<VBox class="hrFact">
+				<Label text="{i18n>profilFuehrungskraft}" />
+				<Text text="{stammdaten>/Org/Fuehrungskraft}" />
+			</VBox>
+		</FlexBox>
+	</FlexBox>
+</core:FragmentDefinition>
