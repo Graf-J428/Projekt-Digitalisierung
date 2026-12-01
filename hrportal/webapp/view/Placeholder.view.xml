@@ -1,0 +1,22 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.Placeholder"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns="sap.m"
+	core:require="{ formatMessage: 'sap/base/strings/formatMessage' }">
+	<!--
+		Vorläufige Seite für alle Module, die noch nicht gebaut sind.
+		Wird eine Seite umgesetzt, bekommt ihr Target in manifest.json eine eigene View
+		(z. B. "name": "MeineDaten") und diese Platzhalter-View wird dort nicht mehr verwendet.
+	-->
+	<Page id="page" showHeader="false" class="hrPage">
+		<VBox class="hrPageContent">
+			<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+			<MessageStrip
+				id="placeholderInfo"
+				type="Information"
+				showIcon="true"
+				text="{parts: ['i18n>placeholderText', 'view>/mockup', 'view>/ticket'], formatter: 'formatMessage'}" />
+		</VBox>
+	</Page>
+</mvc:View>

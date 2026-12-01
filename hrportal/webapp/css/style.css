@@ -1,45 +1,119 @@
 /*
- * Eigene Styles für das Personal-Portal (Theme: SAP Fiori Horizon).
- * Theme-Parameter sind als CSS-Variablen nicht immer verfügbar,
- * daher steht hinter jeder Variable der Horizon-Standardwert als Fallback.
+ * Eigene Bausteine des HR-Portals (Layout-Klassen mit Präfix "hr").
+ * Verwendet ausschließlich Variablen aus tokens.css – keine festen Farben, Abstände oder Schriften.
+ * Neue Seiten nutzen diese Klassen statt eigener Inline-Styles.
+ *
+ * Wo der Hintergrund einer sap.m.Page gesetzt werden muss, wird deren
+ * Scroll-Container (.sapMPageEnableScrolling) angesprochen – nur an diesen Stellen.
  */
 
-/* Login-Seite: ruhiger Hintergrund */
+/* ===================== Seitenrahmen ===================== */
+
+/* Alle Seiten im Portal: ruhiger Seitenhintergrund */
+.hrPage .sapMPageEnableScrolling,
 .loginPage .sapMPageEnableScrolling {
-	background-color: var(--sapBackgroundColor, #f5f6f7);
+	background-color: var(--color-bg);
 }
+
+/* Inhaltsbereich einer Seite: begrenzte Breite, Abstände nach 8-px-Raster */
+.hrPageContent {
+	max-width: var(--page-max-width);
+	padding: var(--space-6) var(--space-6) var(--space-8);
+	box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+	.hrPageContent {
+		padding: var(--space-4);
+	}
+}
+
+/* Seitenkopf (Fragment view/fragments/PageHeader) */
+.hrPageHeader {
+	margin-bottom: var(--space-5);
+}
+
+.sapMText.hrEyebrow {
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-small);
+	margin-bottom: var(--space-1);
+}
+
+.sapMTitle.hrPageTitle {
+	color: var(--color-heading);
+	font-family: var(--font-sans);
+	font-size: var(--font-size-page-title);
+	line-height: 1.25;
+	font-weight: 600;
+}
+
+.sapMTitle.hrSectionTitle {
+	color: var(--color-heading);
+	font-family: var(--font-sans);
+	font-size: var(--font-size-h2);
+	font-weight: 600;
+	margin-top: var(--space-6);
+	margin-bottom: var(--space-4);
+}
+
+/* Karte (Styleguide: Radius 12 px, Trennlinie, kein Schatten auf Arbeitsseiten) */
+.hrCard {
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-card);
+	padding: var(--space-5);
+	box-sizing: border-box;
+}
+
+/* Kennungen (Personalnummer, Uhrzeiten, Beträge) in Monospace */
+.hrMono {
+	font-family: var(--font-mono) !important;
+}
+
+/* ===================== Shell (Kopfzeile + Navigation) ===================== */
+
+.hrShellLogo {
+	color: var(--color-primary) !important;
+	font-size: 1.5rem !important;
+	margin: 0 var(--space-2);
+}
+
+.sapMText.hrShellOrg {
+	color: var(--color-text-secondary);
+	border-left: 1px solid var(--color-border);
+	padding-left: var(--space-3);
+	margin-left: var(--space-2);
+}
+
+.sapMText.hrShellUser {
+	color: var(--color-text);
+	margin-left: var(--space-2);
+}
+
+/* ===================== Login ===================== */
 
 /* Login-Karte; doppelte Klasse überschreibt die UI5-Klasse sapMFlexBoxBGTransparent */
 .sapMFlexBox.loginCard {
-	background-color: var(--sapGroup_ContentBackgroundColor, #ffffff);
-	border-radius: 1rem;
-	box-shadow: var(--sapContent_Shadow1, 0 0 0.125rem 0 rgba(34, 53, 72, 0.2), 0 0.125rem 0.5rem 0 rgba(34, 53, 72, 0.2));
-	padding: 2rem;
+	background-color: var(--color-surface);
+	border-radius: var(--radius-card);
+	box-shadow: var(--shadow-floating);
+	padding: var(--space-6);
 	box-sizing: border-box;
-	max-width: calc(100vw - 2rem);
+	max-width: calc(100vw - var(--space-6));
 }
 
 .loginLogo {
-	color: var(--sapBrandColor, #0070f2) !important;
+	color: var(--color-primary) !important;
 }
 
 .sapMText.loginFooter {
-	color: var(--sapContent_LabelColor, #556b82);
-	font-size: var(--sapFontSmallSize, 0.75rem);
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-small);
 }
 
-/* Startseite */
-.homePage .sapMPageEnableScrolling {
-	background-color: var(--sapBackgroundColor, #f5f6f7);
-}
+/* ===================== Startseite ===================== */
 
-.headerLogo {
-	color: var(--sapBrandColor, #0070f2) !important;
-	font-size: 1.5rem;
-	margin-right: 0.5rem;
-}
-
-/* Kacheln im Führungskraft-Bereich farblich absetzen */
+/* Kacheln im Führungskraft- und Admin-Bereich farblich absetzen */
 .managerTile.sapMGT {
-	border-top: 0.25rem solid var(--sapBrandColor, #0070f2);
+	border-top: 0.25rem solid var(--color-primary);
 }

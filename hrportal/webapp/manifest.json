@@ -5,7 +5,9 @@
     "type": "application",
     "i18n": {
       "bundleUrl": "i18n/i18n.properties",
-      "supportedLocales": [""],
+      "supportedLocales": [
+        ""
+      ],
       "fallbackLocale": ""
     },
     "applicationVersion": {
@@ -43,7 +45,8 @@
       "libs": {
         "sap.m": {},
         "sap.ui.core": {},
-        "sap.ui.layout": {}
+        "sap.ui.layout": {},
+        "sap.tnt": {}
       }
     },
     "contentDensities": {
@@ -55,7 +58,9 @@
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
           "bundleName": "de.hsrm.hrportal.i18n.i18n",
-          "supportedLocales": [""],
+          "supportedLocales": [
+            ""
+          ],
           "fallbackLocale": ""
         }
       },
@@ -73,10 +78,26 @@
         "type": "sap.ui.model.json.JSONModel",
         "uri": "model/permissions.json",
         "preload": true
+      },
+      "navigation": {
+        "type": "sap.ui.model.json.JSONModel",
+        "uri": "model/navigation.json",
+        "preload": true
+      },
+      "design": {
+        "type": "sap.ui.model.json.JSONModel",
+        "uri": "model/design.json",
+        "preload": true
       }
     },
     "resources": {
       "css": [
+        {
+          "uri": "css/tokens.css"
+        },
+        {
+          "uri": "css/brand.css"
+        },
         {
           "uri": "css/style.css"
         }
@@ -95,6 +116,11 @@
       "routes": [
         {
           "name": "login",
+          "pattern": "login",
+          "target": "login"
+        },
+        {
+          "name": "start",
           "pattern": "",
           "target": "login"
         },
@@ -107,6 +133,56 @@
           "name": "notAuthorized",
           "pattern": "kein-zugriff",
           "target": "notAuthorized"
+        },
+        {
+          "name": "meineDaten",
+          "pattern": "profil",
+          "target": "meineDaten"
+        },
+        {
+          "name": "mitarbeiterverzeichnis",
+          "pattern": "mitarbeiterverzeichnis",
+          "target": "mitarbeiterverzeichnis"
+        },
+        {
+          "name": "urlaubsplan",
+          "pattern": "urlaubsplan",
+          "target": "urlaubsplan"
+        },
+        {
+          "name": "teamKalender",
+          "pattern": "team/kalender",
+          "target": "teamKalender"
+        },
+        {
+          "name": "abwesenheiten",
+          "pattern": "abwesenheiten",
+          "target": "abwesenheiten"
+        },
+        {
+          "name": "zeiterfassung",
+          "pattern": "zeiten",
+          "target": "zeiterfassung"
+        },
+        {
+          "name": "leistungsbeurteilungen",
+          "pattern": "leistungsbeurteilungen",
+          "target": "leistungsbeurteilungen"
+        },
+        {
+          "name": "reisekosten",
+          "pattern": "reisekosten",
+          "target": "reisekosten"
+        },
+        {
+          "name": "genehmigungen",
+          "pattern": "genehmigungen",
+          "target": "genehmigungen"
+        },
+        {
+          "name": "assistent",
+          "pattern": "assistent",
+          "target": "assistent"
         }
       ],
       "targets": {
@@ -114,13 +190,90 @@
           "id": "login",
           "name": "Login"
         },
-        "home": {
-          "id": "home",
-          "name": "Home"
-        },
         "notAuthorized": {
           "id": "notAuthorized",
           "name": "NotAuthorized"
+        },
+        "shell": {
+          "id": "shell",
+          "name": "Shell"
+        },
+        "home": {
+          "id": "home",
+          "name": "Home",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "meineDaten": {
+          "id": "meineDaten",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "mitarbeiterverzeichnis": {
+          "id": "mitarbeiterverzeichnis",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "urlaubsplan": {
+          "id": "urlaubsplan",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "teamKalender": {
+          "id": "teamKalender",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "abwesenheiten": {
+          "id": "abwesenheiten",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "zeiterfassung": {
+          "id": "zeiterfassung",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "leistungsbeurteilungen": {
+          "id": "leistungsbeurteilungen",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "reisekosten": {
+          "id": "reisekosten",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "genehmigungen": {
+          "id": "genehmigungen",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
+        },
+        "assistent": {
+          "id": "assistent",
+          "name": "Placeholder",
+          "parent": "shell",
+          "controlId": "shellContent",
+          "controlAggregation": "pages"
         }
       }
     },

@@ -1,0 +1,68 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.Shell"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:tnt="sap.tnt"
+	xmlns="sap.m"
+	displayBlock="true"
+	height="100%">
+	<!--
+		Rahmen für alle Seiten nach dem Login (Entwurf: portal/02-startseite, Kopfzeile + linke Navigation).
+		Die Seiten selbst (Home, Meine Daten, …) werden vom Router in "shellContent" geladen
+		und enthalten nur ihren Inhalt – Kopfzeile und Navigation gibt es nur hier.
+		Die Menüpunkte kommen aus model/navigation.json und werden im Controller aufgebaut.
+	-->
+	<tnt:ToolPage id="toolPage" class="hrShell">
+		<tnt:header>
+			<tnt:ToolHeader id="shellHeader">
+				<Button
+					id="sideNavToggle"
+					icon="sap-icon://menu2"
+					type="Transparent"
+					tooltip="{i18n>shellMenuToggle}"
+					press=".onSideNavToggle" />
+				<core:Icon src="sap-icon://employee" class="hrShellLogo" decorative="true" />
+				<Title text="{i18n>appTitle}" level="H1" />
+				<Text text="{i18n>shellOrg}" class="hrShellOrg" visible="{= !${device>/system/phone} }" />
+
+				<ToolbarSpacer />
+
+				<Button
+					id="assistantButton"
+					text="{i18n>navAssistent}"
+					icon="sap-icon://discussion"
+					visible="{shellView>/showAssistant}"
+					press=".onAssistantPress" />
+				<Button
+					id="themeToggle"
+					icon="{= ${ui>/dark} ? 'sap-icon://light-mode' : 'sap-icon://dark-mode' }"
+					type="Transparent"
+					tooltip="{= ${ui>/dark} ? ${i18n>shellThemeLight} : ${i18n>shellThemeDark} }"
+					press=".onThemeToggle" />
+				<Avatar
+					id="userAvatar"
+					initials="{path: 'session>/name', formatter: '.formatInitials'}"
+					displaySize="XS"
+					tooltip="{session>/roleText}" />
+				<Text text="{session>/name}" class="hrShellUser" visible="{= !${device>/system/phone} }" />
+				<!-- Logout (KAN-25) -->
+				<Button
+					id="logoutButton"
+					icon="sap-icon://log"
+					type="Transparent"
+					tooltip="{i18n>logoutButton}"
+					press=".onLogout" />
+			</tnt:ToolHeader>
+		</tnt:header>
+
+		<tnt:sideContent>
+			<tnt:SideNavigation id="sideNavigation" itemSelect=".onItemSelect">
+				<tnt:NavigationList id="navList" />
+			</tnt:SideNavigation>
+		</tnt:sideContent>
+
+		<tnt:mainContents>
+			<NavContainer id="shellContent" />
+		</tnt:mainContents>
+	</tnt:ToolPage>
+</mvc:View>
