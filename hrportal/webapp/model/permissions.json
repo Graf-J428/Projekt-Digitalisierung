@@ -1,5 +1,5 @@
 {
-	"_hinweis": "Berechtigungsmatrix aus KAN-27 (docs/05-rollen-berechtigungskonzept.md): Schlüssel -> erlaubte Rollen. Ohne Punkt = Seite darf geöffnet werden. Mit Punkt = Funktion innerhalb der Seite (feine Stufe). '.alle' = Daten aller Mitarbeitenden statt nur eigene bzw. Team. In Views: visible=\"{access>/zeiten.bearbeiten}\", im Code: getOwnerComponent().hasPermission('zeiten.bearbeiten').",
+	"_hinweis": "Berechtigungsmatrix aus KAN-27 (docs/05-rollen-berechtigungskonzept.md): Schlüssel -> erlaubte Rollen. Ohne Punkt = Seite darf geöffnet werden. Mit Punkt = Funktion innerhalb der Seite (feine Stufe). '.team' = Daten des eigenen Teams, '.alle' = Daten aller Mitarbeitenden statt nur eigene bzw. Team. In Views: visible=\"{access>/zeiten.bearbeiten}\", im Code: getOwnerComponent().hasPermission('zeiten.bearbeiten').",
 
 	"home":                     ["ESS", "MSS", "HR"],
 
@@ -31,6 +31,14 @@
 	"admin.bearbeiten":         ["HR"],
 
 	"leistung":                 ["ESS", "MSS", "HR"],
+	"leistung.bearbeiten":      ["ESS", "MSS", "HR"],
+	"leistung.team":            ["MSS"],
+	"leistung.alle":            ["HR"],
+
 	"reisekosten":              ["ESS", "MSS", "HR"],
+	"reisekosten.beantragen":   ["ESS", "MSS", "HR"],
+	"reisekosten.genehmigen":   ["MSS"],
+	"reisekosten.alle":         ["HR"],
+
 	"assistent":                ["ESS", "MSS", "HR"]
 }

@@ -40,6 +40,9 @@ Druckversion: [05-rollen-berechtigungskonzept.docx](05-rollen-berechtigungskonze
 | Anträge genehmigen | `/genehmigungen` | – | G (Team) | L, G (alle) |
 | Teamkalender | `/team/kalender` | – | L (Team) | L (alle) |
 | Administration | `/admin` | – | – | L, B |
+| Leistungsbeurteilungen | `/leistungsbeurteilungen` | L, B (eigene) | L, B (eigene), L (Team, Rückblick erst nach Abgabe) | L, B (eigene), L (alle) |
+| Reisekosten | `/reisekosten` | L, B (eigene) | L, B (eigene), G (Team) | L, B (eigene), L + Prüfung (alle) |
+| Assistent | `/assistent` | nutzen (nur eigene Daten) | nutzen (nur eigene Daten) | nutzen (nur eigene Daten) |
 | Keine Berechtigung | `/kein-zugriff` | L | L | L |
 | Logout | Header | ✓ | ✓ | ✓ |
 
@@ -52,11 +55,12 @@ Die Datei hat zwei Ebenen (Entscheidung 01.12.2026):
 - **Schlüssel ohne Punkt** (z. B. `zeiten`): wer die Seite öffnen darf. Ohne passende Rolle leitet der Route Guard auf „Keine Berechtigung“ um.
 - **Schlüssel mit Punkt** (z. B. `zeiten.bearbeiten`): die feinen Stufen der Matrix innerhalb einer Seite.
   - `.bearbeiten` / `.beantragen` / `.genehmigen`: B bzw. G aus der Matrix. Fehlt der Schlüssel für eine Rolle, darf sie nur lesen (L).
+  - `.team`: Zugriff auf die Daten des eigenen Teams (nur wo das nicht schon die ganze Seite betrifft, z. B. `leistung.team`).
   - `.alle`: Zugriff auf die Daten **aller** Mitarbeitenden. Ohne diesen Schlüssel sieht man nur eigene Daten (ESS) bzw. das eigene Team (MSS).
 
 Die Seiten fragen die Schlüssel ab: in Views über das Modell `access` (z. B. `visible="{access>/zeiten.bearbeiten}"`), im Code über `hasPermission("zeiten.bearbeiten")`. Regeln werden nur in dieser Datei geändert, nicht im Code der Seiten. Das Frontend blendet nur aus; der OData-Service prüft jeden Zugriff selbst.
 
-Die Schlüssel `leistung`, `reisekosten` und `assistent` gehören zu Seiten, die noch nicht in der Matrix oben stehen (vorläufig, Abstimmung offen).
+Leistungsbeurteilungen, Reisekosten und Assistent wurden am 01.12.2026 ergänzt (Vorschlag Frontend, Bestätigung durch KAN-21 ausstehend). Der Assistent darf nur Daten verwenden, die der angemeldete Benutzer selbst sehen darf, und trägt nur Vorschläge ein.
 
 ```json
 {
@@ -81,7 +85,13 @@ Die Schlüssel `leistung`, `reisekosten` und `assistent` gehören zu Seiten, die
   "admin":                      ["HR"],
   "admin.bearbeiten":           ["HR"],
   "leistung":                   ["ESS", "MSS", "HR"],
+  "leistung.bearbeiten":        ["ESS", "MSS", "HR"],
+  "leistung.team":              ["MSS"],
+  "leistung.alle":              ["HR"],
   "reisekosten":                ["ESS", "MSS", "HR"],
+  "reisekosten.beantragen":     ["ESS", "MSS", "HR"],
+  "reisekosten.genehmigen":     ["MSS"],
+  "reisekosten.alle":           ["HR"],
   "assistent":                  ["ESS", "MSS", "HR"]
 }
 ```
