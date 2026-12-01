@@ -1,0 +1,145 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.MeineDaten"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:form="sap.ui.layout.form"
+	xmlns="sap.m">
+	<!--
+		Meine Daten (ESS) – KAN-71 / KAN-103, Entwurf portal/07-meine-daten-ess.
+		Sprint 2: nur Anzeige. Bearbeiten/Änderung beantragen folgt im nächsten Sprint (KAN-71).
+
+		Berechtigungen (docs/05-rollen-berechtigungskonzept.md):
+		- Seite öffnen: "profil" (ESS, MSS, HR) – prüft der Route Guard
+		- Daten anderer Personen: nur mit "profil.alle" (HR) → Mitarbeiterauswahl
+		- Führungskräfte sehen nie fremde Stammdaten (Datensparsamkeit)
+	-->
+	<Page id="page" showHeader="false" class="hrPage">
+		<VBox class="hrPageContent">
+			<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+
+			<!-- Nur Personalabteilung: Daten einer anderen Person ansehen -->
+			<FlexBox id="employeeSelectBar" visible="{access>/profil.alle}" alignItems="Center" wrap="Wrap" class="hrToolbarRow">
+				<Label id="employeeSelectLabel" text="{i18n>profilSelectEmployee}" labelFor="employeeSelect" class="hrToolbarLabel" />
+				<Select
+					id="employeeSelect"
+					width="22rem"
+					items="{path: 'view>/employees', templateShareable: false}"
+					selectedKey="{view>/selectedPernr}"
+					change=".onEmployeeChange"
+					ariaLabelledBy="employeeSelectLabel">
+					<core:Item key="{view>Pernr}" text="{view>Name} ({view>Pernr})" />
+				</Select>
+			</FlexBox>
+
+			<MessageStrip
+				id="otherPersonInfo"
+				type="Warning"
+				showIcon="true"
+				visible="{= !${view>/isOwn} &amp;&amp; !${view>/error} }"
+				text="{i18n>profilOtherPersonInfo}"
+				class="sapUiSmallMarginBottom" />
+
+			<MessageStrip
+				id="loadError"
+				type="Error"
+				showIcon="true"
+				visible="{= !!${view>/error} }"
+				text="{view>/error}" />
+
+			<VBox id="profileContent" visible="{= !${view>/error} }" busy="{view>/busy}" busyIndicatorDelay="0">
+				<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.ProfileCard" type="XML" />
+
+				<IconTabBar
+					id="profileTabs"
+					class="hrCard hrTabCard"
+					expandable="false"
+					applyContentPadding="true"
+					headerBackgroundDesign="Transparent"
+					backgroundDesign="Transparent">
+					<items>
+						<!-- IT0002 Daten zur Person -->
+						<IconTabFilter id="tabPerson" key="person" text="{i18n>profilTabPerson}">
+							<form:SimpleForm
+								id="formPerson"
+								editable="false"
+								layout="ColumnLayout"
+								columnsM="2" columnsL="2" columnsXL="2">
+								<form:title>
+									<core:Title text="{i18n>profilTabPerson}" />
+								</form:title>
+								<Label text="{i18n>profilAnrede}" />
+								<Text text="{stammdaten>/Person/Anred}" />
+								<Label text="{i18n>profilVorname}" />
+								<Text id="valueVorname" text="{stammdaten>/Person/Vorna}" />
+								<Label text="{i18n>profilNachname}" />
+								<Text id="valueNachname" text="{stammdaten>/Person/Nachn}" />
+								<Label text="{i18n>profilGeburtsdatum}" />
+								<Text text="{path: 'stammdaten>/Person/Gbdat', formatter: '.formatter.date'}" class="hrMono" />
+								<Label text="{i18n>profilGeburtsort}" />
+								<Text text="{stammdaten>/Person/Gbort}" />
+								<Label text="{i18n>profilStaatsangehoerigkeit}" />
+								<Text text="{stammdaten>/Person/Natio}" />
+								<Label text="{i18n>profilFamilienstand}" />
+								<Text text="{stammdaten>/Person/Famst}" />
+							</form:SimpleForm>
+							<Text text="{i18n>profilQuellePerson}" class="hrSourceHint" />
+						</IconTabFilter>
+
+						<!-- IT0006 Anschriften -->
+						<IconTabFilter id="tabAnschrift" key="anschrift" text="{i18n>profilTabAnschrift}">
+							<form:SimpleForm
+								id="formAnschrift"
+								editable="false"
+								layout="ColumnLayout"
+								columnsM="2" columnsL="2" columnsXL="2">
+								<form:title>
+									<core:Title text="{i18n>profilAnschriftTitle}" />
+								</form:title>
+								<Label text="{i18n>profilStrasse}" />
+								<Text id="valueStrasse" text="{parts: ['stammdaten>/Anschrift/Stras', 'stammdaten>/Anschrift/Hsnmr'], formatter: '.formatter.street'}" />
+								<Label text="{i18n>profilPlzOrt}" />
+								<Text text="{stammdaten>/Anschrift/Pstlz} {stammdaten>/Anschrift/Ort01}" />
+								<Label text="{i18n>profilLand}" />
+								<Text text="{stammdaten>/Anschrift/Land1}" />
+								<Label text="{i18n>profilGueltigAb}" />
+								<Text text="{path: 'stammdaten>/Anschrift/Begda', formatter: '.formatter.date'}" class="hrMono" />
+							</form:SimpleForm>
+							<Text text="{i18n>profilQuelleAnschrift}" class="hrSourceHint" />
+						</IconTabFilter>
+
+						<!-- IT0009 Bankverbindung – IBAN immer maskiert -->
+						<IconTabFilter id="tabBank" key="bank" text="{i18n>profilTabBank}">
+							<form:SimpleForm
+								id="formBank"
+								editable="false"
+								layout="ColumnLayout"
+								columnsM="2" columnsL="2" columnsXL="2">
+								<form:title>
+									<core:Title text="{i18n>profilBankTitle}" />
+								</form:title>
+								<Label text="{i18n>profilKontoinhaber}" />
+								<Text text="{stammdaten>/Bank/Emftx}" />
+								<Label text="{i18n>profilIban}" />
+								<Text id="valueIban" text="{path: 'stammdaten>/Bank/Iban', formatter: '.formatter.maskIban'}" class="hrMono" />
+								<Label text="{i18n>profilBank}" />
+								<Text text="{stammdaten>/Bank/Banka}" />
+								<Label text="{i18n>profilZahlungszweck}" />
+								<Text text="{stammdaten>/Bank/Zweck}" />
+								<Label text="{i18n>profilGueltigAb}" />
+								<Text text="{path: 'stammdaten>/Bank/Begda', formatter: '.formatter.date'}" class="hrMono" />
+							</form:SimpleForm>
+							<Text text="{i18n>profilQuelleBank}" class="hrSourceHint" />
+						</IconTabFilter>
+					</items>
+				</IconTabBar>
+
+				<MessageStrip
+					id="editLaterInfo"
+					type="Information"
+					showIcon="true"
+					text="{i18n>profilEditLater}"
+					class="sapUiMediumMarginTop" />
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>

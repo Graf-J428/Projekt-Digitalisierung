@@ -1,0 +1,141 @@
+{
+	"_hinweis": "Fiktive Beispieldaten der 4 Testpersonen (docs/06-sap-testpersonen.md) für 'Meine Daten' (KAN-99/KAN-104). Feldnamen = SAP-Feldnamen der Infotypen in OData-Schreibweise (PERNR -> Pernr). Vorschlag für den OData-Service (KAN-62/64), mit Dilara abstimmen. IBANs sind öffentlich bekannte Beispiel-IBANs, keine echten Konten.",
+	"personen": [
+		{
+			"Pernr": "00001116",
+			"Org": {
+				"_infotyp": "0001 Organisatorische Zuordnung, 0000/0041 Eintritt",
+				"Plstx": "Sachbearbeiter Vertrieb 1",
+				"Orgtx": "Vertrieb",
+				"Eintt": "2026-01-01",
+				"Fuehrungskraft": "Paul Probe"
+			},
+			"Person": {
+				"_infotyp": "0002 Daten zur Person",
+				"Anred": "Herr",
+				"Vorna": "Max",
+				"Nachn": "Mustermann",
+				"Gbdat": "1994-05-12",
+				"Gbort": "Magdeburg",
+				"Natio": "deutsch",
+				"Famst": "ledig"
+			},
+			"Anschrift": {
+				"_infotyp": "0006 Anschriften, Subtyp 1 (ständiger Wohnsitz)",
+				"Stras": "Musterstraße",
+				"Hsnmr": "12",
+				"Pstlz": "39104",
+				"Ort01": "Magdeburg",
+				"Land1": "Deutschland",
+				"Begda": "2026-01-01"
+			},
+			"Bank": {
+				"_infotyp": "0009 Bankverbindung, Subtyp 0 (Hauptbankverbindung)",
+				"Emftx": "Max Mustermann",
+				"Iban": "DE89370400440532013000",
+				"Banka": "Commerzbank",
+				"Zweck": "Hauptbankverbindung",
+				"Begda": "2026-01-01"
+			}
+		},
+		{
+			"Pernr": "00001117",
+			"Org": {
+				"Plstx": "Sachbearbeiterin Vertrieb 2",
+				"Orgtx": "Vertrieb",
+				"Eintt": "2026-01-01",
+				"Fuehrungskraft": "Paul Probe"
+			},
+			"Person": {
+				"Anred": "Frau",
+				"Vorna": "Erika",
+				"Nachn": "Beispiel",
+				"Gbdat": "1989-11-03",
+				"Gbort": "Halle (Saale)",
+				"Natio": "deutsch",
+				"Famst": "verheiratet"
+			},
+			"Anschrift": {
+				"Stras": "Beispielweg",
+				"Hsnmr": "5a",
+				"Pstlz": "39108",
+				"Ort01": "Magdeburg",
+				"Land1": "Deutschland",
+				"Begda": "2026-01-01"
+			},
+			"Bank": {
+				"Emftx": "Erika Beispiel",
+				"Iban": "DE02120300000000202051",
+				"Banka": "Deutsche Kreditbank",
+				"Zweck": "Hauptbankverbindung",
+				"Begda": "2026-01-01"
+			}
+		},
+		{
+			"Pernr": "00001112",
+			"Org": {
+				"Plstx": "Leiter Vertrieb",
+				"Orgtx": "Vertrieb",
+				"Eintt": "2026-01-01",
+				"Fuehrungskraft": "Geschäftsführung"
+			},
+			"Person": {
+				"Anred": "Herr",
+				"Vorna": "Paul",
+				"Nachn": "Probe",
+				"Gbdat": "1980-02-29",
+				"Gbort": "Dessau",
+				"Natio": "deutsch",
+				"Famst": "verheiratet"
+			},
+			"Anschrift": {
+				"Stras": "Probeallee",
+				"Hsnmr": "3",
+				"Pstlz": "39112",
+				"Ort01": "Magdeburg",
+				"Land1": "Deutschland",
+				"Begda": "2026-01-01"
+			},
+			"Bank": {
+				"Emftx": "Paul Probe",
+				"Iban": "DE02500105170137075030",
+				"Banka": "ING",
+				"Zweck": "Hauptbankverbindung",
+				"Begda": "2026-01-01"
+			}
+		},
+		{
+			"Pernr": "00001113",
+			"Org": {
+				"Plstx": "Leiterin Personalabteilung",
+				"Orgtx": "Personalabteilung",
+				"Eintt": "2026-01-01",
+				"Fuehrungskraft": "Geschäftsführung"
+			},
+			"Person": {
+				"Anred": "Frau",
+				"Vorna": "Hanna",
+				"Nachn": "Test",
+				"Gbdat": "1985-08-21",
+				"Gbort": "Magdeburg",
+				"Natio": "deutsch",
+				"Famst": "ledig"
+			},
+			"Anschrift": {
+				"Stras": "Testgasse",
+				"Hsnmr": "7",
+				"Pstlz": "39106",
+				"Ort01": "Magdeburg",
+				"Land1": "Deutschland",
+				"Begda": "2026-01-01"
+			},
+			"Bank": {
+				"Emftx": "Hanna Test",
+				"Iban": "DE12500105170648489890",
+				"Banka": "ING",
+				"Zweck": "Hauptbankverbindung",
+				"Begda": "2026-01-01"
+			}
+		}
+	]
+}
