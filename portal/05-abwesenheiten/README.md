@@ -23,4 +23,5 @@ Abwesenheiten beantragen und den Stand der Genehmigung verfolgen.
 ## Stand
 
 - [x] Mockup (`mockup/`)
-- [ ] Code
+- [x] Code: Antrag mit Arbeitstagen und Resturlaub, Genehmigungsablauf, eigene Anträge mit Status, Zurückziehen – `hrportal/webapp/view/Abwesenheiten.view.xml`, Route `#/abwesenheiten` (KAN-72)
+- [ ] Code: Vertretung, Entwürfe, Überschneidungen im Team (nicht in KAN-72)

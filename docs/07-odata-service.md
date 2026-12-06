@@ -1,6 +1,6 @@
 # OData-Service des HR-Portals – Vorschlag Frontend
 
-Stand 06.12.2026 · KAN-92 (Felder abstimmen), KAN-96 (SEGW-Projekt), KAN-99 (Testdaten)
+Stand 06.12.2026 · KAN-92 (Felder abstimmen), KAN-96 (SEGW-Projekt), KAN-99 (Testdaten), KAN-66 (Abwesenheiten)
 
 Diese Seite beschreibt, welche Daten das Frontend vom SAP-Gateway erwartet. Der Mockserver der App
 (`hrportal/webapp/localService/`) simuliert genau diesen Service. Wenn das Backend ihn so (oder ähnlich)
@@ -76,8 +76,50 @@ das Frontend zeigt die Werte direkt an.
 auch wenn jemand eine andere anfragt. Mit HR-Rolle alle. Das Frontend fragt fremde Personalnummern nur
 mit der Berechtigung `profil.alle` an, verlässt sich aber nicht darauf.
 
+## Entität `Antrag` – Abwesenheitsanträge (KAN-66, Seite KAN-72)
+
+Ein Antrag wird zuerst mit Status gespeichert (z. B. Z-Tabelle) und erst **nach Genehmigung** als Satz in
+IT2001 (Abwesenheit) bzw. IT2002 (Anwesenheit, z. B. Dienstreise) gebucht.
+
+Aufrufe: `AntragSet?$filter=Pernr eq '00001116'&$orderby=Begda desc` (Liste), `POST AntragSet` (neuer Antrag),
+`MERGE AntragSet('<AntragId>')` mit `{ "Status": "Z" }` (zurückziehen).
+
+| Eigenschaft | Typ | Bedeutung |
+|---|---|---|
+| `AntragId` (Schlüssel) | String(32) | Antragsnummer. Das Frontend schickt eine GUID mit, das Backend darf eine eigene vergeben und zurückgeben |
+| `Pernr` | String(8) | Personalnummer |
+| `Art` | String(20) | `URLAUB`, `HOMEOFFICE`, `FORTBILDUNG`, `BILDUNGSURLAUB`, `DIENSTREISE` – Backend ordnet Abwesenheits-/Anwesenheitsart (AWART) zu |
+| `Begda`, `Endda` | DateTime (Datum) | Zeitraum |
+| `HalberTag` | Boolean | halber Tag am ersten oder letzten Tag |
+| `Tage` | Decimal(4,1) | Arbeitstage (ohne Wochenende und Feiertage Sachsen-Anhalt) |
+| `Bemerkung` | String(255) | Bemerkung |
+| `Status` | String(1) | `B` beantragt · `G` genehmigt · `A` abgelehnt · `Z` zurückgezogen |
+| `Genehmiger` | String(80) | Name der genehmigenden Führungskraft |
+| `EingereichtAm`, `EntschiedenAm` | DateTime | Zeitpunkte |
+| `Begruendung` | String(255) | Begründung bei Ablehnung (KAN-73: Pflicht) |
+
+**Prüfungen im Backend (Frontend prüft nur vorab):**
+- Beim Anlegen die Personalnummer aus dem angemeldeten Benutzer nehmen, nicht aus der Anfrage.
+- Arbeitstage selbst berechnen; Urlaub nur, wenn genug Resturlaub (IT2006 minus offene Urlaubsanträge).
+- Keine Überschneidung mit eigenen offenen oder genehmigten Anträgen.
+- Zurückziehen (`Status` → `Z`) nur für eigene Anträge mit Status `B`; andere Felder per MERGE nicht änderbar.
+- Ohne HR-Rolle liefert `AntragSet` nur die eigenen Anträge (Führungskraft: Team nur über „Genehmigungen“, KAN-73).
+
+## Entität `Kontingent` – Urlaubskontingent (IT2006)
+
+Aufruf: `KontingentSet(Pernr='00001116',Jahr='2026')`
+
+| Eigenschaft | Typ | Bedeutung |
+|---|---|---|
+| `Pernr`, `Jahr` (Schlüssel) | String(8), String(4) | Person und Jahr |
+| `Anspruch` | Decimal(5,1) | Jahresanspruch |
+| `Genommen` | Decimal(5,1) | genommener bzw. genehmigter Urlaub |
+| `Rest` | Decimal(5,1) | Anspruch minus Genommen (offene Anträge zieht das Frontend selbst ab) |
+
 ## Offene Fragen an das Backend
 
 1. Echter Servicename und SAP-System (Host, Port, Mandant) für `hrportal/ui5.yaml` (KAN-98)?
 2. Passen die Rollenfelder `IsEss`/`IsMss`/`IsHr`, oder lieber eine Liste?
 3. Eintrittsdatum aus IT0000 (Maßnahme) oder IT0041 (Datumsangaben)?
+4. Welche Abwesenheits-/Anwesenheitsarten (AWART) gehören zu den fünf Arten in `Antrag.Art`?
+5. Anträge in einer Z-Tabelle speichern (Status, Genehmiger) – oder ein Standard-Workflow?

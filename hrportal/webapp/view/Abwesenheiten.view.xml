@@ -1,0 +1,209 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.Abwesenheiten"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:l="sap.ui.layout"
+	xmlns="sap.m">
+	<!--
+		Abwesenheiten (ESS) – KAN-72, Entwurf portal/05-abwesenheiten.
+		Antrag stellen (Arbeitstage + Resturlaub), Genehmigungsablauf, eigene Anträge mit Status, offenen Antrag zurückziehen.
+
+		Berechtigungen (docs/05-rollen-berechtigungskonzept.md):
+		- Seite öffnen: "urlaub" (ESS, MSS, HR) – prüft der Route Guard
+		- Antrag stellen: "urlaub.beantragen", nur für sich selbst
+		- Anträge anderer Personen ansehen: nur "urlaub.alle" (HR) → Personenauswahl
+		Nicht im Ticket und daher noch nicht umgesetzt: Vertretung, Entwürfe, Überschneidungen im Team.
+	-->
+	<Page id="page" showHeader="false" class="hrPage">
+		<VBox class="hrPageContent">
+			<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+
+			<!-- Nur Personalabteilung: Anträge einer anderen Person ansehen -->
+			<FlexBox id="employeeSelectBar" visible="{access>/urlaub.alle}" alignItems="Center" wrap="Wrap" class="hrToolbarRow">
+				<Label id="employeeSelectLabel" text="{i18n>abwSelectEmployee}" labelFor="employeeSelect" class="hrToolbarLabel" />
+				<Select
+					id="employeeSelect"
+					width="22rem"
+					items="{path: 'view>/employees', templateShareable: false}"
+					selectedKey="{view>/selectedPernr}"
+					change=".onEmployeeChange"
+					ariaLabelledBy="employeeSelectLabel">
+					<core:Item key="{view>Pernr}" text="{view>Name} ({view>Pernr})" />
+				</Select>
+			</FlexBox>
+
+			<MessageStrip
+				id="otherPersonInfo"
+				type="Warning"
+				showIcon="true"
+				visible="{= !${view>/isOwn} }"
+				text="{i18n>abwOtherPersonInfo}"
+				class="sapUiSmallMarginBottom" />
+
+			<MessageStrip id="loadError" type="Error" showIcon="true" visible="{= !!${view>/error} }" text="{view>/error}" />
+
+			<l:Grid id="topGrid" defaultSpan="XL6 L6 M12 S12" hSpacing="0" vSpacing="0" containerQuery="true" class="hrGrid" visible="{= !${view>/error} }">
+
+				<!-- Neuer Antrag – nur für sich selbst -->
+				<VBox id="newRequestCard" class="hrCard" visible="{= ${access>/urlaub.beantragen} &amp;&amp; ${view>/isOwn} }">
+					<layoutData>
+						<l:GridData span="XL7 L7 M12 S12" />
+					</layoutData>
+					<Title text="{i18n>abwNewTitle}" level="H2" class="hrCardTitle" />
+
+					<Label id="artLabel" text="{i18n>abwArt}" class="hrFieldLabel" />
+					<SegmentedButton
+						id="artSegmented"
+						selectedKey="{form>/Art}"
+						selectionChange=".onFormChange"
+						visible="{= !${device>/system/phone} }"
+						ariaLabelledBy="artLabel"
+						class="hrSegmented">
+						<items>
+							<SegmentedButtonItem key="URLAUB" text="{i18n>abwArtURLAUB}" />
+							<SegmentedButtonItem key="HOMEOFFICE" text="{i18n>abwArtHOMEOFFICE}" />
+							<SegmentedButtonItem key="FORTBILDUNG" text="{i18n>abwArtFORTBILDUNG}" />
+							<SegmentedButtonItem key="BILDUNGSURLAUB" text="{i18n>abwArtBILDUNGSURLAUB}" />
+							<SegmentedButtonItem key="DIENSTREISE" text="{i18n>abwArtDIENSTREISE}" />
+						</items>
+					</SegmentedButton>
+					<!-- Auf dem Handy passt die Knopfleiste nicht: dort eine Auswahlliste -->
+					<Select id="artSelect" selectedKey="{form>/Art}" change=".onFormChange" visible="{device>/system/phone}" width="100%" ariaLabelledBy="artLabel">
+						<core:Item key="URLAUB" text="{i18n>abwArtURLAUB}" />
+						<core:Item key="HOMEOFFICE" text="{i18n>abwArtHOMEOFFICE}" />
+						<core:Item key="FORTBILDUNG" text="{i18n>abwArtFORTBILDUNG}" />
+						<core:Item key="BILDUNGSURLAUB" text="{i18n>abwArtBILDUNGSURLAUB}" />
+						<core:Item key="DIENSTREISE" text="{i18n>abwArtDIENSTREISE}" />
+					</Select>
+
+					<FlexBox wrap="Wrap" class="hrFormRow">
+						<VBox class="hrFormField">
+							<Label text="{i18n>abwVon}" labelFor="vonPicker" required="true" class="hrFieldLabel" />
+							<DatePicker
+								id="vonPicker"
+								dateValue="{form>/Von}"
+								displayFormat="dd.MM.yyyy"
+								placeholder="TT.MM.JJJJ"
+								minDate="{view>/minDate}"
+								valueState="{form>/vonState}"
+								valueStateText="{form>/vonStateText}"
+								change=".onFormChange"
+								width="100%" />
+						</VBox>
+						<VBox class="hrFormField">
+							<Label text="{i18n>abwBis}" labelFor="bisPicker" required="true" class="hrFieldLabel" />
+							<DatePicker
+								id="bisPicker"
+								dateValue="{form>/Bis}"
+								displayFormat="dd.MM.yyyy"
+								placeholder="TT.MM.JJJJ"
+								minDate="{view>/minDate}"
+								valueState="{form>/bisState}"
+								valueStateText="{form>/bisStateText}"
+								change=".onFormChange"
+								width="100%" />
+						</VBox>
+					</FlexBox>
+
+					<VBox class="hrInfoBox">
+						<CheckBox id="halberTag" text="{i18n>abwHalberTag}" selected="{form>/HalberTag}" select=".onFormChange" />
+						<Text id="calcText" text="{form>/calcText}" visible="{= !!${form>/calcText} }" class="hrStrong" />
+						<Text id="restText" text="{view>/restText}" visible="{= ${form>/Art} === 'URLAUB' &amp;&amp; !!${view>/restText} }" class="hrTextSecondary" />
+					</VBox>
+
+					<Label text="{i18n>abwGenehmigungDurch}" class="hrFieldLabel" />
+					<Text id="genehmigerText" text="{= ${view>/genehmiger} || '–' }" />
+					<Text text="{i18n>abwGenehmigerHint}" class="hrHint" />
+
+					<Label text="{i18n>abwBemerkung}" labelFor="bemerkung" class="hrFieldLabel" />
+					<TextArea id="bemerkung" value="{form>/Bemerkung}" maxLength="255" rows="3" width="100%" showExceededText="false" />
+
+					<MessageStrip id="formError" type="Error" showIcon="true" visible="{= !!${form>/error} }" text="{form>/error}" class="sapUiSmallMarginTop" />
+
+					<Button
+						id="submitButton"
+						text="{i18n>abwSubmit}"
+						type="Emphasized"
+						press=".onSubmit"
+						enabled="{= !${view>/busy} }"
+						class="sapUiSmallMarginTop" />
+				</VBox>
+
+				<!-- Genehmigungsablauf des ausgewählten Antrags -->
+				<VBox id="processCard" class="hrCard">
+					<layoutData>
+						<l:GridData span="XL5 L5 M12 S12" />
+					</layoutData>
+					<Title text="{i18n>abwProcessTitle}" level="H2" class="hrCardTitle" />
+					<Text id="processEmpty" text="{i18n>abwProcessEmpty}" visible="{= !${sel>/AntragId} }" class="hrTextSecondary" />
+					<Text id="processSummary" text="{sel>/summary}" visible="{= !!${sel>/AntragId} }" class="hrTextSecondary" />
+					<VBox id="processSteps" items="{path: 'sel>/steps', templateShareable: false}" class="hrSteps">
+						<HBox class="hrStep" alignItems="Start">
+							<core:Icon src="{sel>icon}" color="{sel>color}" size="1.25rem" class="hrStepIcon" decorative="true" />
+							<VBox>
+								<Text text="{sel>title}" class="hrStepTitle" />
+								<Text text="{sel>sub}" visible="{= !!${sel>sub} }" class="hrHint" />
+							</VBox>
+						</HBox>
+					</VBox>
+					<Button
+						id="withdrawButton"
+						text="{i18n>abwWithdraw}"
+						icon="sap-icon://undo"
+						press=".onWithdraw"
+						visible="{= ${sel>/Status} === 'B' &amp;&amp; ${view>/isOwn} &amp;&amp; ${access>/urlaub.beantragen} }"
+						class="sapUiSmallMarginTop" />
+				</VBox>
+			</l:Grid>
+
+			<!-- Eigene Anträge mit Status -->
+			<VBox id="requestCard" class="hrCard hrTableCard" visible="{= !${view>/error} }">
+				<OverflowToolbar style="Clear" class="hrCardToolbar">
+					<Title id="listTitle" text="{view>/listTitle}" level="H2" />
+					<ToolbarSpacer />
+					<Label text="{i18n>abwStatusFilter}" labelFor="statusFilter" />
+					<Select id="statusFilter" selectedKey="{view>/statusFilter}" change=".onStatusFilter">
+						<core:Item key="" text="{i18n>abwFilterAlle}" />
+						<core:Item key="B" text="{i18n>abwStatusB}" />
+						<core:Item key="G" text="{i18n>abwStatusG}" />
+						<core:Item key="A" text="{i18n>abwStatusA}" />
+						<core:Item key="Z" text="{i18n>abwStatusZ}" />
+					</Select>
+				</OverflowToolbar>
+				<Table
+					id="requestTable"
+					items="{path: 'abw>/antraege', templateShareable: false}"
+					noDataText="{i18n>abwNoData}"
+					busy="{view>/busy}"
+					busyIndicatorDelay="0"
+					growing="true"
+					growingThreshold="20"
+					popinLayout="GridSmall">
+					<columns>
+						<Column><Text text="{i18n>abwColArt}" /></Column>
+						<Column><Text text="{i18n>abwColZeitraum}" /></Column>
+						<Column hAlign="End" width="5rem"><Text text="{i18n>abwColTage}" /></Column>
+						<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>abwColGenehmiger}" /></Column>
+						<Column><Text text="{i18n>abwColStatus}" /></Column>
+						<Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="" /></Column>
+					</columns>
+					<items>
+						<ColumnListItem>
+							<Text text="{path: 'abw>Art', formatter: '.formatArt'}" />
+							<Text text="{parts: ['abw>Begda', 'abw>Endda'], formatter: '.formatter.dateRange'}" class="hrMono" />
+							<Text text="{path: 'abw>Tage', formatter: '.formatter.days'}" class="hrMono" />
+							<Text text="{= ${abw>Genehmiger} || '–' }" />
+							<ObjectStatus
+								text="{path: 'abw>Status', formatter: '.formatStatus'}"
+								state="{path: 'abw>Status', formatter: '.formatter.statusState'}"
+								icon="{path: 'abw>Status', formatter: '.formatter.statusIcon'}" />
+							<Link
+								text="{= ${abw>Status} === 'A' ? ${i18n>abwLinkBegruendung} : ${i18n>abwLinkAnsehen} }"
+								press=".onShowRequest" />
+						</ColumnListItem>
+					</items>
+				</Table>
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>

@@ -64,9 +64,44 @@
 				<Property Name="BankBegda" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Bank gültig ab" />
 			</EntityType>
 
+			<!-- Abwesenheitsantrag (KAN-66/KAN-72): Antrag mit Status, erst nach Genehmigung Buchung in IT2001/IT2002 -->
+			<EntityType Name="Antrag" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="AntragId" />
+				</Key>
+				<Property Name="AntragId" Type="Edm.String" Nullable="false" MaxLength="32" sap:label="Antrag" />
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="Art" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Art" />
+				<Property Name="Begda" Type="Edm.DateTime" Nullable="false" Precision="0" sap:display-format="Date" sap:label="Von" />
+				<Property Name="Endda" Type="Edm.DateTime" Nullable="false" Precision="0" sap:display-format="Date" sap:label="Bis" />
+				<Property Name="HalberTag" Type="Edm.Boolean" Nullable="false" sap:label="Halber Tag" />
+				<Property Name="Tage" Type="Edm.Decimal" Precision="4" Scale="1" sap:label="Arbeitstage" />
+				<Property Name="Bemerkung" Type="Edm.String" MaxLength="255" sap:label="Bemerkung" />
+				<Property Name="Status" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Status" />
+				<Property Name="Genehmiger" Type="Edm.String" MaxLength="80" sap:label="Genehmigung durch" />
+				<Property Name="EingereichtAm" Type="Edm.DateTime" Precision="0" sap:label="Eingereicht am" />
+				<Property Name="EntschiedenAm" Type="Edm.DateTime" Precision="0" sap:label="Entschieden am" />
+				<Property Name="Begruendung" Type="Edm.String" MaxLength="255" sap:label="Begründung" />
+			</EntityType>
+
+			<!-- Urlaubskontingent eines Jahres (IT2006) -->
+			<EntityType Name="Kontingent" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="Pernr" />
+					<PropertyRef Name="Jahr" />
+				</Key>
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="Jahr" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Jahr" />
+				<Property Name="Anspruch" Type="Edm.Decimal" Precision="5" Scale="1" sap:label="Anspruch" />
+				<Property Name="Genommen" Type="Edm.Decimal" Precision="5" Scale="1" sap:label="Genommen/genehmigt" />
+				<Property Name="Rest" Type="Edm.Decimal" Precision="5" Scale="1" sap:label="Rest" />
+			</EntityType>
+
 			<EntityContainer Name="ZHR_PORTAL_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
 				<EntitySet Name="UserInfoSet" EntityType="ZHR_PORTAL_SRV.UserInfo" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1" />
 				<EntitySet Name="StammdatenSet" EntityType="ZHR_PORTAL_SRV.Stammdaten" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
+				<EntitySet Name="AntragSet" EntityType="ZHR_PORTAL_SRV.Antrag" sap:creatable="true" sap:updatable="true" sap:deletable="false" sap:content-version="1" />
+				<EntitySet Name="KontingentSet" EntityType="ZHR_PORTAL_SRV.Kontingent" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
 			</EntityContainer>
 		</Schema>
 	</edmx:DataServices>
