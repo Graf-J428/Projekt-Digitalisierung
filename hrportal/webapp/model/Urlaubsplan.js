@@ -35,7 +35,7 @@ sap.ui.define([
 		 * Termine im Kalender sind Ortszeit: von 00:00 des ersten bis 23:59 des letzten Tages.
 		 * @param {object} oAntrag Antrag { AntragId, Art, Status, Begda, Endda, Tage, Bemerkung }
 		 * @param {boolean} bEigener eigener Antrag (dann mit Bemerkung und Home-Office)
-		 * @returns {object|null} { key, start, end, kategorie: "urlaub"|"sonstige", status, bemerkung } oder null
+		 * @returns {object|null} { key, von, bis (UTC-Tage), start, end (Ortszeit), art, kategorie: "urlaub"|"sonstige", status, tage, bemerkung } oder null
 		 */
 		eintrag: function (oAntrag, bEigener) {
 			if (!sichtbar(oAntrag) || (!bEigener && oAntrag.Art === "HOMEOFFICE")) {
@@ -47,6 +47,8 @@ sap.ui.define([
 			}
 			return {
 				key: oAntrag.AntragId,
+				von: oVon,
+				bis: oBis,
 				start: new Date(oVon.getUTCFullYear(), oVon.getUTCMonth(), oVon.getUTCDate(), 0, 0, 0),
 				end: new Date(oBis.getUTCFullYear(), oBis.getUTCMonth(), oBis.getUTCDate(), 23, 59, 59),
 				art: oAntrag.Art,

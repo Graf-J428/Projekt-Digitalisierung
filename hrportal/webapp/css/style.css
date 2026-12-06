@@ -350,3 +350,8 @@
 .sapMText.hrLegendHint {
 	padding: 0 var(--space-5);
 }
+
+/* Detailfenster zu einem Kalendereintrag */
+.hrPopoverContent {
+	padding: var(--space-4);
+}

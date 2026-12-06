@@ -69,7 +69,8 @@
 					busyIndicatorDelay="0"
 					noDataText="{i18n>upNoData}"
 					startDateChange=".onRangeChange"
-					viewChange=".onRangeChange">
+					viewChange=".onRangeChange"
+					appointmentSelect=".onAppointmentSelect">
 					<rows>
 						<PlanningCalendarRow
 							title="{plan>title}"

@@ -1,0 +1,49 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core">
+	<!--
+		Details zu einem Kalendereintrag im Urlaubsplan (Klick auf den Eintrag).
+		Erwartet das Modell "detail" (wird im Urlaubsplan-Controller gefüllt).
+		Datensparsamkeit: Bemerkung und Link nur bei eigenen Einträgen.
+	-->
+	<ResponsivePopover
+		id="appointmentPopover"
+		title="{detail>/title}"
+		placement="Auto"
+		contentWidth="20rem"
+		class="hrAppointmentPopover">
+		<content>
+			<VBox class="hrPopoverContent">
+				<Label text="{i18n>upDetailPerson}" visible="{= !${detail>/own} }" />
+				<Text id="detailPerson" text="{detail>/person}" visible="{= !${detail>/own} }" class="sapUiSmallMarginBottom" />
+
+				<Label text="{i18n>upDetailZeitraum}" />
+				<Text id="detailZeitraum" text="{detail>/zeitraum}" class="hrMono sapUiSmallMarginBottom" />
+
+				<Label text="{i18n>abwColTage}" />
+				<Text id="detailTage" text="{detail>/tage}" class="hrMono sapUiSmallMarginBottom" />
+
+				<Label text="{i18n>abwColStatus}" />
+				<ObjectStatus
+					id="detailStatus"
+					text="{detail>/statusText}"
+					state="{path: 'detail>/status', formatter: '.formatter.statusState'}"
+					icon="{path: 'detail>/status', formatter: '.formatter.statusIcon'}"
+					class="sapUiSmallMarginBottom" />
+
+				<Label text="{i18n>abwBemerkung}" visible="{= ${detail>/own} &amp;&amp; !!${detail>/bemerkung} }" />
+				<Text id="detailBemerkung" text="{detail>/bemerkung}" visible="{= ${detail>/own} &amp;&amp; !!${detail>/bemerkung} }" />
+			</VBox>
+		</content>
+		<beginButton>
+			<Button
+				id="detailToRequests"
+				text="{i18n>upDetailToRequests}"
+				visible="{detail>/own}"
+				press=".onShowMyRequests" />
+		</beginButton>
+		<endButton>
+			<Button id="detailClose" text="{i18n>upDetailClose}" press=".onCloseDetails" />
+		</endButton>
+	</ResponsivePopover>
+</core:FragmentDefinition>

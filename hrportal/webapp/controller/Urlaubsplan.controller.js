@@ -33,6 +33,8 @@ sap.ui.define([
 				title: "", subtitle: "", busy: false, error: "", team: false, engpass: "",
 				kpi: { restLabel: "", rest: "–", genehmigtLabel: "", genehmigt: "–", offen: "–", team: "–" }
 			}), "view");
+			// "detail": Inhalt des Detailfensters zu einem Kalendereintrag
+			this.getView().setModel(new JSONModel({}), "detail");
 			this.getView().setModel(new JSONModel({
 				rows: [],
 				startDate: new Date(oToday.getFullYear(), oToday.getMonth(), 1)
@@ -104,7 +106,7 @@ sap.ui.define([
 				pernr: sPernr,
 				title: this._text("upRowOwn", [sName]),
 				text: "",
-				appointments: this._appointments(aEigene, true)
+				appointments: this._appointments(aEigene, true, sName)
 			}];
 			var mTeam = {};
 			aTeam.forEach(function (o) {
@@ -117,7 +119,7 @@ sap.ui.define([
 					pernr: sTeamPernr,
 					title: mTeam[sTeamPernr].name,
 					text: "",
-					appointments: this._appointments(mTeam[sTeamPernr].antraege, false)
+					appointments: this._appointments(mTeam[sTeamPernr].antraege, false, mTeam[sTeamPernr].name)
 				});
 			}, this);
 			this._model("plan").setProperty("/rows", aRows);
@@ -126,7 +128,7 @@ sap.ui.define([
 		/**
 		 * Kalendereinträge einer Person. Beantragt = gestrichelt (tentative) + Symbol, genehmigt = gefüllt.
 		 */
-		_appointments: function (aAntraege, bEigene) {
+		_appointments: function (aAntraege, bEigene, sPerson) {
 			return aAntraege.map(function (o) {
 				return Urlaubsplan.eintrag(o, bEigene);
 			}).filter(Boolean).map(function (e) {
@@ -142,7 +144,18 @@ sap.ui.define([
 						.filter(Boolean).join(" · "),
 					type: e.kategorie === "urlaub" ? "Type06" : "Type10",
 					icon: bOffen ? "sap-icon://pending" : "sap-icon://sys-enter-2",
-					tentative: bOffen
+					tentative: bOffen,
+					// für das Detailfenster
+					detail: {
+						own: bEigene,
+						person: sPerson,
+						title: sArt,
+						zeitraum: formatter.dateRange(e.von, e.bis),
+						tage: formatter.days(e.tage),
+						status: e.status,
+						statusText: this._text("abwStatus" + e.status),
+						bemerkung: e.bemerkung
+					}
 				};
 			}, this);
 		},
@@ -201,6 +214,42 @@ sap.ui.define([
 				MIN_ENGPASS,
 				Object.keys(mNamen).sort().join(", ")
 			]));
+		},
+
+		/**
+		 * Klick auf einen Eintrag (genehmigt oder beantragt): Detailfenster am Eintrag öffnen.
+		 */
+		onAppointmentSelect: function (oEvent) {
+			var oAppointment = oEvent.getParameter("appointment");
+			if (!oAppointment) {
+				return; // Mehrfachauswahl oder Klick ins Leere
+			}
+			var oContext = oAppointment.getBindingContext("plan");
+			if (!oContext) {
+				return;
+			}
+			this._model("detail").setData(Object.assign({}, oContext.getProperty("detail")));
+			this._getDetailsPopover().then(function (oPopover) {
+				oPopover.openBy(oAppointment);
+			});
+		},
+
+		_getDetailsPopover: function () {
+			if (!this._pDetailsPopover) {
+				this._pDetailsPopover = this.loadFragment({
+					name: "de.hsrm.hrportal.view.fragments.AppointmentDetails"
+				});
+			}
+			return this._pDetailsPopover;
+		},
+
+		onCloseDetails: function () {
+			this.byId("appointmentPopover").close();
+		},
+
+		onShowMyRequests: function () {
+			this.byId("appointmentPopover").close();
+			this.getOwnerComponent().getRouter().navTo("abwesenheiten");
 		},
 
 		onRequest: function () {
