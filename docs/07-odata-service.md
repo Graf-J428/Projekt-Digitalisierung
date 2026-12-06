@@ -116,6 +116,11 @@ Backend: nur direkt Unterstellte (HR: alle), **nie eigene Anträge** (Vier-Augen
 Begründung, nach Genehmigung Buchung in IT2001/IT2002 und Kontingent (IT2006) anpassen.
 `GenehmigerPernr` ermittelt das Backend selbst aus der Organisationsstruktur; der Wert aus dem Frontend ist nur ein Vorschlag.
 
+**Teamkalender (KAN-75):** `AntragSet?$filter=(Status eq 'G' or Status eq 'B') and GenehmigerPernr eq '<eigene Pernr>'`
+(Führungskraft; Personalabteilung ohne `GenehmigerPernr`-Filter) mit
+`$select=AntragId,Pernr,Ename,Art,Status,Begda,Endda,Tage` – **ohne Bemerkung**. Backend: ohne Führungs- bzw.
+HR-Rolle keine fremden Anträge; im Teamkalender reichen Zeitraum, Art und Status (Datensparsamkeit).
+
 ## Entität `Kontingent` – Urlaubskontingent (IT2006)
 
 Aufruf: `KontingentSet(Pernr='00001116',Jahr='2026')`

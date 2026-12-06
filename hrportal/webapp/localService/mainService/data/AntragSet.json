@@ -168,5 +168,22 @@
 		"EingereichtAm": "/Date(1796460300000)/",
 		"EntschiedenAm": null,
 		"Begruendung": ""
+	},
+	{
+		"AntragId": "A000000000000000000000000000011",
+		"Pernr": "00001116",
+		"Ename": "Max Mustermann",
+		"Art": "URLAUB",
+		"Begda": "/Date(1798502400000)/",
+		"Endda": "/Date(1798588800000)/",
+		"HalberTag": false,
+		"Tage": "2.0",
+		"Bemerkung": "Zwischen den Jahren",
+		"Status": "G",
+		"Genehmiger": "Paul Probe",
+		"GenehmigerPernr": "00001112",
+		"EingereichtAm": "/Date(1795597200000)/",
+		"EntschiedenAm": "/Date(1795687200000)/",
+		"Begruendung": ""
 	}
 ]
