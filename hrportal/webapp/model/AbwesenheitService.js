@@ -70,13 +70,14 @@ sap.ui.define([
 		/**
 		 * Neuen Antrag einreichen (Status "beantragt").
 		 * @param {sap.ui.model.odata.v2.ODataModel} oModel OData-Modell
-		 * @param {object} oAntrag { Pernr, Art, Von, Bis, HalberTag, Tage, Bemerkung, Genehmiger }
+		 * @param {object} oAntrag { Pernr, Ename, Art, Von, Bis, HalberTag, Tage, Bemerkung, Genehmiger, GenehmigerPernr }
 		 * @returns {Promise<object>} angelegter Antrag (Antwort des Service)
 		 */
 		einreichen: function (oModel, oAntrag) {
 			return call(oModel, "create", "/AntragSet", {
 				AntragId: newId(),
 				Pernr: oAntrag.Pernr,
+				Ename: oAntrag.Ename || "",
 				Art: oAntrag.Art,
 				Begda: Abwesenheit.toUtcDay(oAntrag.Von),
 				Endda: Abwesenheit.toUtcDay(oAntrag.Bis),
@@ -85,6 +86,8 @@ sap.ui.define([
 				Bemerkung: oAntrag.Bemerkung || "",
 				Status: Abwesenheit.STATUS.BEANTRAGT,
 				Genehmiger: oAntrag.Genehmiger || "",
+				// Vorschlag aus der Organisationsstruktur; das Backend ermittelt die Führungskraft selbst (KAN-66)
+				GenehmigerPernr: oAntrag.GenehmigerPernr || "",
 				EingereichtAm: new Date(),
 				EntschiedenAm: null,
 				Begruendung: ""

@@ -284,7 +284,7 @@
         },
         "genehmigungen": {
           "id": "genehmigungen",
-          "name": "Placeholder",
+          "name": "Genehmigungen",
           "parent": "shell",
           "controlId": "shellContent",
           "controlAggregation": "pages"

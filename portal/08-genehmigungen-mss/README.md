@@ -18,4 +18,6 @@ Sicht der Führungskraft auf die Anträge ihres Teams.
 ## Stand
 
 - [x] Mockup (`mockup/`)
-- [ ] Code
+- [x] Code: offene Anträge mit Filter nach Art, Details mit Resturlaub danach, Genehmigen, Ablehnen nur mit Kommentar – `hrportal/webapp/view/Genehmigungen.view.xml`, Route `#/genehmigungen` (KAN-73)
+- [ ] Code: Zeitkorrekturen (kommt mit Zeiterfassung), Überschneidungen im Team, Vertretung, Entscheidung zurücknehmen
+- Bewusst weggelassen: „Profil ansehen“ – Führungskräfte sehen laut Berechtigungskonzept keine fremden Stammdaten
