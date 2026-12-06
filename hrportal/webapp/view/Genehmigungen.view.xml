@@ -1,0 +1,138 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.Genehmigungen"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:l="sap.ui.layout"
+	xmlns="sap.m">
+	<!--
+		Genehmigungen (MSS) – KAN-73, Entwurf portal/08-genehmigungen-mss.
+		Offene Anträge prüfen, genehmigen oder (nur mit Kommentar) ablehnen.
+
+		Berechtigungen (docs/05-rollen-berechtigungskonzept.md):
+		- Seite öffnen: "genehmigungen" (MSS, HR) – prüft der Route Guard
+		- Entscheiden: "genehmigungen.genehmigen"; nie eigene Anträge (Vier-Augen-Prinzip)
+		- Führungskraft: nur direkt Unterstellte; "genehmigungen.alle" (HR): alle offenen Anträge
+		Bewusst nicht aus dem Entwurf übernommen: "Profil ansehen" (Führungskräfte sehen keine
+		fremden Stammdaten), Überschneidungen im Team und Vertretung (noch keine Daten).
+	-->
+	<Page id="page" showHeader="false" class="hrPage">
+		<VBox class="hrPageContent">
+			<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+
+			<MessageStrip id="loadError" type="Error" showIcon="true" visible="{= !!${view>/error} }" text="{view>/error}" />
+
+			<!-- Filter nach Art, mit Anzahl -->
+			<SegmentedButton
+				id="artFilter"
+				items="{path: 'view>/filters', templateShareable: false}"
+				selectedKey="{view>/filterKey}"
+				selectionChange=".onFilterChange"
+				visible="{= !${view>/error} &amp;&amp; ${view>/count} > 0 }"
+				class="hrSegmented sapUiSmallMarginBottom">
+				<items>
+					<SegmentedButtonItem key="{view>key}" text="{view>text}" />
+				</items>
+			</SegmentedButton>
+
+			<MessageStrip
+				id="emptyInfo"
+				type="Success"
+				showIcon="true"
+				visible="{= !${view>/error} &amp;&amp; !${view>/busy} &amp;&amp; ${view>/count} === 0 }"
+				text="{i18n>genEmpty}" />
+
+			<l:Grid id="mainGrid" defaultSpan="XL6 L6 M12 S12" hSpacing="0" vSpacing="0" containerQuery="true" class="hrGrid"
+				visible="{= !${view>/error} &amp;&amp; ${view>/count} > 0 }">
+
+				<!-- Liste offener Anträge -->
+				<VBox class="hrCard hrListCard">
+					<layoutData>
+						<l:GridData span="XL6 L6 M12 S12" />
+					</layoutData>
+					<List
+						id="requestList"
+						mode="SingleSelectMaster"
+						items="{path: 'gen>/antraege', templateShareable: false}"
+						selectionChange=".onSelect"
+						busy="{view>/busy}"
+						busyIndicatorDelay="0"
+						noDataText="{i18n>genEmptyFilter}">
+						<CustomListItem>
+							<HBox alignItems="Start" class="hrRequestItem">
+								<Avatar
+									initials="{path: 'gen>Ename', formatter: '.formatInitials'}"
+									displaySize="S"
+									decorative="true" />
+								<VBox class="hrRequestText">
+									<Text text="{gen>Ename}" class="hrStepTitle" />
+									<Text text="{parts: ['gen>Art', 'gen>Begda', 'gen>Endda'], formatter: '.formatArtRange'}" />
+									<ObjectStatus text="{i18n>genStatusOffen}" state="Information" />
+								</VBox>
+								<Text text="{path: 'gen>EingereichtAm', formatter: '.formatter.date'}" class="hrHint hrMono" />
+							</HBox>
+						</CustomListItem>
+					</List>
+				</VBox>
+
+				<!-- Details und Entscheidung -->
+				<VBox id="detailCard" class="hrCard" visible="{= !!${sel>/AntragId} }">
+					<layoutData>
+						<l:GridData span="XL6 L6 M12 S12" />
+					</layoutData>
+					<Title id="detailTitle" text="{sel>/title}" level="H2" wrapping="true" class="hrCardTitle" />
+					<Text text="{sel>/eingereicht}" class="hrHint" />
+
+					<FlexBox wrap="Wrap" class="hrFactGrid">
+						<VBox class="hrFact">
+							<Label text="{i18n>genZeitraum}" />
+							<Text id="detailZeitraum" text="{parts: ['sel>/Begda', 'sel>/Endda'], formatter: '.formatter.dateRange'}" class="hrMono" />
+						</VBox>
+						<VBox class="hrFact">
+							<Label text="{i18n>genArbeitstage}" />
+							<Text id="detailTage" text="{sel>/tageText}" class="hrMono" />
+						</VBox>
+						<VBox class="hrFact" visible="{= ${sel>/Art} === 'URLAUB' }">
+							<Label text="{i18n>genRestDanach}" />
+							<Text id="detailRest" text="{sel>/restDanach}" class="hrMono" />
+						</VBox>
+					</FlexBox>
+
+					<VBox visible="{= !!${sel>/Bemerkung} }" class="sapUiSmallMarginTop">
+						<Label text="{i18n>genBemerkung}" />
+						<Text text="{sel>/Bemerkung}" />
+					</VBox>
+
+					<VBox visible="{access>/genehmigungen.genehmigen}" class="hrDecision">
+						<Label text="{i18n>genKommentar}" labelFor="kommentar" class="hrFieldLabel" />
+						<TextArea
+							id="kommentar"
+							value="{sel>/kommentar}"
+							rows="3"
+							maxLength="255"
+							width="100%"
+							valueState="{sel>/kommentarState}"
+							valueStateText="{sel>/kommentarStateText}"
+							liveChange=".onKommentarChange" />
+						<MessageStrip id="decisionError" type="Error" showIcon="true" visible="{= !!${sel>/error} }" text="{sel>/error}" class="sapUiSmallMarginTop" />
+						<HBox class="hrButtonRow">
+							<Button
+								id="approveButton"
+								text="{i18n>genGenehmigen}"
+								icon="sap-icon://accept"
+								type="Emphasized"
+								press=".onApprove"
+								enabled="{= !${view>/busy} }" />
+							<Button
+								id="rejectButton"
+								text="{i18n>genAblehnen}"
+								icon="sap-icon://decline"
+								type="Reject"
+								press=".onReject"
+								enabled="{= !${view>/busy} }" />
+						</HBox>
+					</VBox>
+				</VBox>
+			</l:Grid>
+		</VBox>
+	</Page>
+</mvc:View>

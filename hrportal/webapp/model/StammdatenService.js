@@ -76,7 +76,8 @@ sap.ui.define([], function () {
 					Plstx: o.Plstx,
 					Orgtx: o.Orgtx,
 					Eintt: o.Eintt,
-					Fuehrungskraft: o.Fuehrungskraft
+					Fuehrungskraft: o.Fuehrungskraft,
+					FuehrungskraftPernr: o.FuehrungskraftPernr
 				},
 				Person: {
 					Anred: o.Anred,

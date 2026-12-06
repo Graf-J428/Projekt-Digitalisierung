@@ -2,6 +2,7 @@
 	{
 		"AntragId": "A000000000000000000000000000001",
 		"Pernr": "00001116",
+		"Ename": "Max Mustermann",
 		"Art": "URLAUB",
 		"Begda": "/Date(1797897600000)/",
 		"Endda": "/Date(1797984000000)/",
@@ -10,6 +11,7 @@
 		"Bemerkung": "Weihnachten bei der Familie",
 		"Status": "B",
 		"Genehmiger": "Paul Probe",
+		"GenehmigerPernr": "00001112",
 		"EingereichtAm": "/Date(1796116500000)/",
 		"EntschiedenAm": null,
 		"Begruendung": ""
@@ -17,6 +19,7 @@
 	{
 		"AntragId": "A000000000000000000000000000002",
 		"Pernr": "00001116",
+		"Ename": "Max Mustermann",
 		"Art": "HOMEOFFICE",
 		"Begda": "/Date(1795651200000)/",
 		"Endda": "/Date(1795651200000)/",
@@ -25,6 +28,7 @@
 		"Bemerkung": "",
 		"Status": "G",
 		"Genehmiger": "Paul Probe",
+		"GenehmigerPernr": "00001112",
 		"EingereichtAm": "/Date(1795161600000)/",
 		"EntschiedenAm": "/Date(1795185000000)/",
 		"Begruendung": ""
@@ -32,6 +36,7 @@
 	{
 		"AntragId": "A000000000000000000000000000003",
 		"Pernr": "00001116",
+		"Ename": "Max Mustermann",
 		"Art": "URLAUB",
 		"Begda": "/Date(1793577600000)/",
 		"Endda": "/Date(1793750400000)/",
@@ -40,6 +45,7 @@
 		"Bemerkung": "",
 		"Status": "G",
 		"Genehmiger": "Paul Probe",
+		"GenehmigerPernr": "00001112",
 		"EingereichtAm": "/Date(1791799500000)/",
 		"EntschiedenAm": "/Date(1791882000000)/",
 		"Begruendung": ""
@@ -47,6 +53,7 @@
 	{
 		"AntragId": "A000000000000000000000000000004",
 		"Pernr": "00001116",
+		"Ename": "Max Mustermann",
 		"Art": "HOMEOFFICE",
 		"Begda": "/Date(1792108800000)/",
 		"Endda": "/Date(1792108800000)/",
@@ -55,6 +62,7 @@
 		"Bemerkung": "",
 		"Status": "A",
 		"Genehmiger": "Paul Probe",
+		"GenehmigerPernr": "00001112",
 		"EingereichtAm": "/Date(1791546000000)/",
 		"EntschiedenAm": "/Date(1791620400000)/",
 		"Begruendung": "Am 16.10. ist Teammeeting vor Ort."
@@ -62,6 +70,7 @@
 	{
 		"AntragId": "A000000000000000000000000000005",
 		"Pernr": "00001117",
+		"Ename": "Erika Beispiel",
 		"Art": "URLAUB",
 		"Begda": "/Date(1798416000000)/",
 		"Endda": "/Date(1798675200000)/",
@@ -70,6 +79,7 @@
 		"Bemerkung": "",
 		"Status": "B",
 		"Genehmiger": "Paul Probe",
+		"GenehmigerPernr": "00001112",
 		"EingereichtAm": "/Date(1796227200000)/",
 		"EntschiedenAm": null,
 		"Begruendung": ""
@@ -77,6 +87,7 @@
 	{
 		"AntragId": "A000000000000000000000000000006",
 		"Pernr": "00001117",
+		"Ename": "Erika Beispiel",
 		"Art": "FORTBILDUNG",
 		"Begda": "/Date(1794268800000)/",
 		"Endda": "/Date(1794355200000)/",
@@ -85,6 +96,7 @@
 		"Bemerkung": "",
 		"Status": "G",
 		"Genehmiger": "Paul Probe",
+		"GenehmigerPernr": "00001112",
 		"EingereichtAm": "/Date(1792486800000)/",
 		"EntschiedenAm": "/Date(1792576800000)/",
 		"Begruendung": ""
@@ -92,6 +104,7 @@
 	{
 		"AntragId": "A000000000000000000000000000007",
 		"Pernr": "00001112",
+		"Ename": "Paul Probe",
 		"Art": "URLAUB",
 		"Begda": "/Date(1799020800000)/",
 		"Endda": "/Date(1799366400000)/",
@@ -100,6 +113,7 @@
 		"Bemerkung": "6.1. ist Feiertag",
 		"Status": "B",
 		"Genehmiger": "Geschäftsführung",
+		"GenehmigerPernr": "",
 		"EingereichtAm": "/Date(1796299200000)/",
 		"EntschiedenAm": null,
 		"Begruendung": ""
@@ -107,6 +121,7 @@
 	{
 		"AntragId": "A000000000000000000000000000008",
 		"Pernr": "00001113",
+		"Ename": "Hanna Test",
 		"Art": "URLAUB",
 		"Begda": "/Date(1797206400000)/",
 		"Endda": "/Date(1797292800000)/",
@@ -115,8 +130,43 @@
 		"Bemerkung": "",
 		"Status": "G",
 		"Genehmiger": "Geschäftsführung",
+		"GenehmigerPernr": "",
 		"EingereichtAm": "/Date(1796031000000)/",
 		"EntschiedenAm": "/Date(1796112000000)/",
+		"Begruendung": ""
+	},
+	{
+		"AntragId": "A000000000000000000000000000009",
+		"Pernr": "00001116",
+		"Ename": "Max Mustermann",
+		"Art": "FORTBILDUNG",
+		"Begda": "/Date(1804636800000)/",
+		"Endda": "/Date(1804723200000)/",
+		"HalberTag": false,
+		"Tage": "2.0",
+		"Bemerkung": "SAP-Schulung HCM Grundlagen",
+		"Status": "B",
+		"Genehmiger": "Paul Probe",
+		"GenehmigerPernr": "00001112",
+		"EingereichtAm": "/Date(1796379600000)/",
+		"EntschiedenAm": null,
+		"Begruendung": ""
+	},
+	{
+		"AntragId": "A000000000000000000000000000010",
+		"Pernr": "00001113",
+		"Ename": "Hanna Test",
+		"Art": "URLAUB",
+		"Begda": "/Date(1802649600000)/",
+		"Endda": "/Date(1802995200000)/",
+		"HalberTag": false,
+		"Tage": "5.0",
+		"Bemerkung": "",
+		"Status": "B",
+		"Genehmiger": "Geschäftsführung",
+		"GenehmigerPernr": "",
+		"EingereichtAm": "/Date(1796460300000)/",
+		"EntschiedenAm": null,
 		"Begruendung": ""
 	}
 ]

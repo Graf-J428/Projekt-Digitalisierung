@@ -54,6 +54,7 @@ sap.ui.define([
 				selectedName: "",
 				employees: [],
 				genehmiger: "",
+				genehmigerPernr: "",
 				restText: "",
 				listTitle: "",
 				statusFilter: "",
@@ -91,8 +92,10 @@ sap.ui.define([
 			// Genehmigende Führungskraft der angemeldeten Person (aus der Organisationsstruktur)
 			StammdatenService.getStammdaten(oModel, sOwnPernr).then(function (oData) {
 				oView.setProperty("/genehmiger", oData.Org.Fuehrungskraft || "");
+				oView.setProperty("/genehmigerPernr", oData.Org.FuehrungskraftPernr || "");
 			}, function () {
 				oView.setProperty("/genehmiger", "");
+				oView.setProperty("/genehmigerPernr", "");
 			});
 
 			if (oComponent.hasPermission("urlaub.alle")) {
@@ -318,13 +321,15 @@ sap.ui.define([
 			oView.setProperty("/busy", true);
 			AbwesenheitService.einreichen(oComponent.getModel(), {
 				Pernr: oSession.getProperty("/pernr"),
+				Ename: oSession.getProperty("/name"),
 				Art: oForm.Art,
 				Von: oForm.Von,
 				Bis: oForm.Bis,
 				HalberTag: oForm.HalberTag,
 				Tage: oResult.tage,
 				Bemerkung: oForm.Bemerkung,
-				Genehmiger: oView.getProperty("/genehmiger")
+				Genehmiger: oView.getProperty("/genehmiger"),
+				GenehmigerPernr: oView.getProperty("/genehmigerPernr")
 			}).then(function (oCreated) {
 				MessageToast.show(this._text("abwSubmitted", [oView.getProperty("/genehmiger") || "–"]));
 				oFormModel.setData(emptyForm());

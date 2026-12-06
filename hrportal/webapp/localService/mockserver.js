@@ -15,6 +15,41 @@ sap.ui.define([
 	"use strict";
 
 	var oMockServer = null;
+	var mGebucht = {}; // AntragIds, deren Urlaub schon im Kontingent abgezogen ist
+
+	/**
+	 * Zieht genehmigten Urlaub einmalig vom Kontingent des Jahres ab.
+	 * @param {sap.ui.core.util.MockServer} oServer Mockserver
+	 * @param {boolean} bNurMerken true = nur vormerken (Startdaten sind schon verrechnet)
+	 */
+	function bookApprovedVacation(oServer, bNurMerken) {
+		var aAntraege = oServer.getEntitySetData("AntragSet") || [];
+		var aKontingente = oServer.getEntitySetData("KontingentSet") || [];
+		var bGeaendert = false;
+		aAntraege.forEach(function (oAntrag) {
+			if (oAntrag.Status !== "G" || oAntrag.Art !== "URLAUB" || mGebucht[oAntrag.AntragId]) {
+				return;
+			}
+			mGebucht[oAntrag.AntragId] = true;
+			if (bNurMerken) {
+				return;
+			}
+			var aMs = /\((-?\d+)\)/.exec(String(oAntrag.Begda));
+			var sJahr = String(new Date(aMs ? parseInt(aMs[1], 10) : oAntrag.Begda).getUTCFullYear());
+			var oKontingent = aKontingente.find(function (o) {
+				return o.Pernr === oAntrag.Pernr && o.Jahr === sJahr;
+			});
+			if (oKontingent) {
+				var fTage = parseFloat(oAntrag.Tage) || 0;
+				oKontingent.Genommen = ((parseFloat(oKontingent.Genommen) || 0) + fTage).toFixed(1);
+				oKontingent.Rest = ((parseFloat(oKontingent.Rest) || 0) - fTage).toFixed(1);
+				bGeaendert = true;
+			}
+		});
+		if (bGeaendert) {
+			oServer.setEntitySetData("KontingentSet", aKontingente);
+		}
+	}
 	var _sAppPath = "de/hsrm/hrportal/";
 	var _sJsonFilesPath = _sAppPath + "localService/mainService/data";
 
@@ -53,6 +88,15 @@ sap.ui.define([
 					// Nur echte Testdaten, keine erfundenen Zufallswerte
 					bGenerateMissingMockData: false
 				});
+
+				// Testdaten wie im echten System: genehmigter Urlaub verringert den Resturlaub.
+				// Im SAP-Modus macht das das Backend (IT2001/IT2006, KAN-66) – hier nur zum Durchspielen.
+				var fnBuchen = bookApprovedVacation.bind(null, oMockServer);
+				fnBuchen(true); // Testdaten enthalten genehmigten Urlaub bereits im Kontingent
+				[MockServer.HTTPMETHOD.MERGE, MockServer.HTTPMETHOD.PUT, MockServer.HTTPMETHOD.PATCH].forEach(function (sMethod) {
+					oMockServer.attachAfter(sMethod, function () { fnBuchen(false); }, "AntragSet");
+				});
+				oMockServer.attachBefore(MockServer.HTTPMETHOD.GET, function () { fnBuchen(false); }, "KontingentSet");
 
 				oMockServer.start();
 				// Hinweis in der Browser-Konsole, damit niemand Testdaten für SAP-Daten hält

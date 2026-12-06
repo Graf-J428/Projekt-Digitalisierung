@@ -41,6 +41,7 @@
 				<Property Name="Orgtx" Type="Edm.String" MaxLength="40" sap:label="Organisationseinheit" />
 				<Property Name="Eintt" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Eintritt" />
 				<Property Name="Fuehrungskraft" Type="Edm.String" MaxLength="80" sap:label="Führungskraft" />
+				<Property Name="FuehrungskraftPernr" Type="Edm.String" MaxLength="8" sap:label="Personalnummer Führungskraft" />
 				<!-- IT0002 Daten zur Person -->
 				<Property Name="Anred" Type="Edm.String" MaxLength="20" sap:label="Anrede" />
 				<Property Name="Vorna" Type="Edm.String" MaxLength="40" sap:label="Vorname" />
@@ -71,6 +72,7 @@
 				</Key>
 				<Property Name="AntragId" Type="Edm.String" Nullable="false" MaxLength="32" sap:label="Antrag" />
 				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="Ename" Type="Edm.String" MaxLength="40" sap:label="Name" />
 				<Property Name="Art" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Art" />
 				<Property Name="Begda" Type="Edm.DateTime" Nullable="false" Precision="0" sap:display-format="Date" sap:label="Von" />
 				<Property Name="Endda" Type="Edm.DateTime" Nullable="false" Precision="0" sap:display-format="Date" sap:label="Bis" />
@@ -79,6 +81,7 @@
 				<Property Name="Bemerkung" Type="Edm.String" MaxLength="255" sap:label="Bemerkung" />
 				<Property Name="Status" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Status" />
 				<Property Name="Genehmiger" Type="Edm.String" MaxLength="80" sap:label="Genehmigung durch" />
+				<Property Name="GenehmigerPernr" Type="Edm.String" MaxLength="8" sap:label="Personalnummer Genehmiger" />
 				<Property Name="EingereichtAm" Type="Edm.DateTime" Precision="0" sap:label="Eingereicht am" />
 				<Property Name="EntschiedenAm" Type="Edm.DateTime" Precision="0" sap:label="Entschieden am" />
 				<Property Name="Begruendung" Type="Edm.String" MaxLength="255" sap:label="Begründung" />

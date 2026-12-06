@@ -53,6 +53,7 @@ Aufruf: `StammdatenSet('00001116')` (eine Person) bzw. `StammdatenSet?$select=Pe
 | `Orgtx` | String(40) | IT0001 ORGEH → Text | Organisationseinheit |
 | `Eintt` | DateTime (Datum) | Eintrittsdatum (IT0000/IT0041) | Eintritt |
 | `Fuehrungskraft` | String(80) | Leiter der Org-Einheit (Name) | Führungskraft |
+| `FuehrungskraftPernr` | String(8) | Personalnummer des Leiters (Auswertungsweg) | – (für Anträge) |
 | `Anred` | String(20) | IT0002 ANRED → Text | Anrede |
 | `Vorna`, `Nachn` | String(40) | IT0002 VORNA, NACHN | Name |
 | `Gbdat` | DateTime (Datum) | IT0002 GBDAT | Geburtsdatum |
@@ -88,6 +89,7 @@ Aufrufe: `AntragSet?$filter=Pernr eq '00001116'&$orderby=Begda desc` (Liste), `P
 |---|---|---|
 | `AntragId` (Schlüssel) | String(32) | Antragsnummer. Das Frontend schickt eine GUID mit, das Backend darf eine eigene vergeben und zurückgeben |
 | `Pernr` | String(8) | Personalnummer |
+| `Ename` | String(40) | Name der antragstellenden Person (IT0001 ENAME) – für die Liste der Führungskraft |
 | `Art` | String(20) | `URLAUB`, `HOMEOFFICE`, `FORTBILDUNG`, `BILDUNGSURLAUB`, `DIENSTREISE` – Backend ordnet Abwesenheits-/Anwesenheitsart (AWART) zu |
 | `Begda`, `Endda` | DateTime (Datum) | Zeitraum |
 | `HalberTag` | Boolean | halber Tag am ersten oder letzten Tag |
@@ -95,6 +97,7 @@ Aufrufe: `AntragSet?$filter=Pernr eq '00001116'&$orderby=Begda desc` (Liste), `P
 | `Bemerkung` | String(255) | Bemerkung |
 | `Status` | String(1) | `B` beantragt · `G` genehmigt · `A` abgelehnt · `Z` zurückgezogen |
 | `Genehmiger` | String(80) | Name der genehmigenden Führungskraft |
+| `GenehmigerPernr` | String(8) | Personalnummer der genehmigenden Führungskraft (direkte Vorgesetzte; bei Leitern die nächsthöhere Ebene) |
 | `EingereichtAm`, `EntschiedenAm` | DateTime | Zeitpunkte |
 | `Begruendung` | String(255) | Begründung bei Ablehnung (KAN-73: Pflicht) |
 
@@ -104,6 +107,14 @@ Aufrufe: `AntragSet?$filter=Pernr eq '00001116'&$orderby=Begda desc` (Liste), `P
 - Keine Überschneidung mit eigenen offenen oder genehmigten Anträgen.
 - Zurückziehen (`Status` → `Z`) nur für eigene Anträge mit Status `B`; andere Felder per MERGE nicht änderbar.
 - Ohne HR-Rolle liefert `AntragSet` nur die eigenen Anträge (Führungskraft: Team nur über „Genehmigungen“, KAN-73).
+
+**Genehmigen/Ablehnen (KAN-73):** offene Anträge zur Entscheidung mit
+`AntragSet?$filter=Status eq 'B' and GenehmigerPernr eq '<eigene Pernr>'` (Führungskraft) bzw.
+`AntragSet?$filter=Status eq 'B'` (Personalabteilung); Entscheidung per
+`MERGE AntragSet('<AntragId>')` mit `{ "Status": "G" | "A", "EntschiedenAm": …, "Begruendung": "…" }`.
+Backend: nur direkt Unterstellte (HR: alle), **nie eigene Anträge** (Vier-Augen-Prinzip), Ablehnung nur mit
+Begründung, nach Genehmigung Buchung in IT2001/IT2002 und Kontingent (IT2006) anpassen.
+`GenehmigerPernr` ermittelt das Backend selbst aus der Organisationsstruktur; der Wert aus dem Frontend ist nur ein Vorschlag.
 
 ## Entität `Kontingent` – Urlaubskontingent (IT2006)
 
