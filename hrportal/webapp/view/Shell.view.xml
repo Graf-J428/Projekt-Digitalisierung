@@ -25,6 +25,16 @@
 				<Title text="{i18n>appTitle}" level="H1" />
 				<Text text="{i18n>shellOrg}" class="hrShellOrg" visible="{= !${device>/system/phone} }" />
 
+				<!-- Nur im Testdaten-Modus (npm run start-mock): niemand soll Testdaten für SAP-Daten halten -->
+				<ObjectStatus
+					id="mockBadge"
+					text="{i18n>shellMockBadge}"
+					state="Warning"
+					inverted="true"
+					icon="sap-icon://lab"
+					visible="{ui>/mock}"
+					tooltip="{i18n>shellMockTooltip}" />
+
 				<ToolbarSpacer />
 
 				<Button

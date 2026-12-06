@@ -1,0 +1,42 @@
+[
+	{
+		"Uname": "TEST_MA01",
+		"Pernr": "00001116",
+		"Vorna": "Max",
+		"Nachn": "Mustermann",
+		"Orgtx": "Vertrieb",
+		"IsEss": true,
+		"IsMss": false,
+		"IsHr": false
+	},
+	{
+		"Uname": "TEST_MA02",
+		"Pernr": "00001117",
+		"Vorna": "Erika",
+		"Nachn": "Beispiel",
+		"Orgtx": "Vertrieb",
+		"IsEss": true,
+		"IsMss": false,
+		"IsHr": false
+	},
+	{
+		"Uname": "TEST_FK01",
+		"Pernr": "00001112",
+		"Vorna": "Paul",
+		"Nachn": "Probe",
+		"Orgtx": "Vertrieb",
+		"IsEss": true,
+		"IsMss": true,
+		"IsHr": false
+	},
+	{
+		"Uname": "TEST_HR01",
+		"Pernr": "00001113",
+		"Vorna": "Hanna",
+		"Nachn": "Test",
+		"Orgtx": "Personalabteilung",
+		"IsEss": true,
+		"IsMss": false,
+		"IsHr": true
+	}
+]

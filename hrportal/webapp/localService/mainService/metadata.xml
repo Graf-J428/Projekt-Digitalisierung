@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	VORSCHLAG für den OData-Service des HR-Portals (KAN-92/KAN-96), Stand 06.12.2026.
+	Wird vom Mockserver genutzt (localService/mockserver.js). Sobald der echte Service in der SEGW steht,
+	diese Datei durch dessen $metadata ersetzen (Browser: /sap/opu/odata/sap/<SERVICE>/$metadata).
+
+	Servicename ZHR_PORTAL_SRV ist ein Platzhalter – der echte Name steht dann nur in manifest.json (dataSources).
+	Feldnamen = SAP-Feldnamen der Infotypen (PERNR → Pernr), siehe docs/07-odata-service.md.
+-->
+<edmx:Edmx Version="1.0"
+	xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx"
+	xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata"
+	xmlns:sap="http://www.sap.com/Protocols/SAPData">
+	<edmx:DataServices m:DataServiceVersion="2.0">
+		<Schema Namespace="ZHR_PORTAL_SRV" xml:lang="de" sap:schema-version="1"
+			xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+
+			<!-- Wer ist angemeldet? Echter Service: UserInfoSet('ME') → angemeldeter SAP-Benutzer (KAN-63) -->
+			<EntityType Name="UserInfo" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="Uname" />
+				</Key>
+				<Property Name="Uname" Type="Edm.String" Nullable="false" MaxLength="12" sap:label="Benutzer" />
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="Vorna" Type="Edm.String" MaxLength="40" sap:label="Vorname" />
+				<Property Name="Nachn" Type="Edm.String" MaxLength="40" sap:label="Nachname" />
+				<Property Name="Orgtx" Type="Edm.String" MaxLength="40" sap:label="Organisationseinheit" />
+				<Property Name="IsEss" Type="Edm.Boolean" Nullable="false" sap:label="Rolle Mitarbeiter (ESS)" />
+				<Property Name="IsMss" Type="Edm.Boolean" Nullable="false" sap:label="Rolle Führungskraft (MSS)" />
+				<Property Name="IsHr" Type="Edm.Boolean" Nullable="false" sap:label="Rolle Personalabteilung (HR)" />
+			</EntityType>
+
+			<!-- Stammdaten einer Person: IT0001 (Org), IT0002 (Person), IT0006 Subtyp 1 (Anschrift), IT0009 Subtyp 0 (Bank) -->
+			<EntityType Name="Stammdaten" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="Pernr" />
+				</Key>
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<!-- IT0001 / IT0000 -->
+				<Property Name="Plstx" Type="Edm.String" MaxLength="40" sap:label="Planstelle" />
+				<Property Name="Orgtx" Type="Edm.String" MaxLength="40" sap:label="Organisationseinheit" />
+				<Property Name="Eintt" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Eintritt" />
+				<Property Name="Fuehrungskraft" Type="Edm.String" MaxLength="80" sap:label="Führungskraft" />
+				<!-- IT0002 Daten zur Person -->
+				<Property Name="Anred" Type="Edm.String" MaxLength="20" sap:label="Anrede" />
+				<Property Name="Vorna" Type="Edm.String" MaxLength="40" sap:label="Vorname" />
+				<Property Name="Nachn" Type="Edm.String" MaxLength="40" sap:label="Nachname" />
+				<Property Name="Gbdat" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Geburtsdatum" />
+				<Property Name="Gbort" Type="Edm.String" MaxLength="40" sap:label="Geburtsort" />
+				<Property Name="Natio" Type="Edm.String" MaxLength="40" sap:label="Staatsangehörigkeit" />
+				<Property Name="Famst" Type="Edm.String" MaxLength="40" sap:label="Familienstand" />
+				<!-- IT0006 Anschriften, Subtyp 1 -->
+				<Property Name="Stras" Type="Edm.String" MaxLength="60" sap:label="Straße" />
+				<Property Name="Hsnmr" Type="Edm.String" MaxLength="10" sap:label="Hausnummer" />
+				<Property Name="Pstlz" Type="Edm.String" MaxLength="10" sap:label="PLZ" />
+				<Property Name="Ort01" Type="Edm.String" MaxLength="40" sap:label="Ort" />
+				<Property Name="Land1" Type="Edm.String" MaxLength="40" sap:label="Land" />
+				<Property Name="AdrBegda" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Anschrift gültig ab" />
+				<!-- IT0009 Bankverbindung, Subtyp 0 -->
+				<Property Name="Emftx" Type="Edm.String" MaxLength="40" sap:label="Kontoinhaber" />
+				<Property Name="Iban" Type="Edm.String" MaxLength="34" sap:label="IBAN" />
+				<Property Name="Banka" Type="Edm.String" MaxLength="60" sap:label="Bank" />
+				<Property Name="Zweck" Type="Edm.String" MaxLength="40" sap:label="Zahlungszweck" />
+				<Property Name="BankBegda" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Bank gültig ab" />
+			</EntityType>
+
+			<EntityContainer Name="ZHR_PORTAL_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
+				<EntitySet Name="UserInfoSet" EntityType="ZHR_PORTAL_SRV.UserInfo" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1" />
+				<EntitySet Name="StammdatenSet" EntityType="ZHR_PORTAL_SRV.Stammdaten" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
+			</EntityContainer>
+		</Schema>
+	</edmx:DataServices>
+</edmx:Edmx>

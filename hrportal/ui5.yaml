@@ -15,6 +15,12 @@ server:
             - /resources
             - /test-resources
           url: https://ui5.sap.com
+        # SAP-Modus (KAN-62/KAN-98): sobald der OData-Service steht, hier das SAP-System eintragen
+        # und die Raute vor den vier Zeilen entfernen. Danach holt "npm run start-noflp" die Daten aus SAP.
+        # backend:
+        #   - path: /sap
+        #     url: https://<SAP-Host>:<Port>
+        #     client: "<Mandant>"
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:

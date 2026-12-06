@@ -46,7 +46,11 @@ sap.ui.define([
 			this.setModel(new JSONModel({}), "access");
 
 			// Oberflächen-Zustand (z. B. Dunkelmodus), an den sich Views binden können
-			this.setModel(new JSONModel({ dark: false }), "ui");
+			// mock: App läuft mit Testdaten (Adresse ?mock=true, siehe init.js) → Hinweis in der Kopfzeile
+			this.setModel(new JSONModel({
+				dark: false,
+				mock: new URLSearchParams(window.location.search).get("mock") === "true"
+			}), "ui");
 			// JSON-Modelle laden asynchron → Design erst setzen, wenn design.json da ist
 			this.getModel("design").dataLoaded().then(this._applyDesign.bind(this));
 
