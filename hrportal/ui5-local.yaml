@@ -12,6 +12,7 @@ framework:
     - name: sap.ui.core
     - name: sap.tnt
     - name: sap.ui.layout
+    - name: sap.ui.unified
     - name: sap.ushell
     - name: themelib_sap_horizon
 server:

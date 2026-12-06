@@ -57,7 +57,8 @@
         "sap.m": {},
         "sap.ui.core": {},
         "sap.ui.layout": {},
-        "sap.tnt": {}
+        "sap.tnt": {},
+        "sap.ui.unified": {}
       }
     },
     "contentDensities": {
@@ -242,14 +243,14 @@
         },
         "urlaubsplan": {
           "id": "urlaubsplan",
-          "name": "Placeholder",
+          "name": "Urlaubsplan",
           "parent": "shell",
           "controlId": "shellContent",
           "controlAggregation": "pages"
         },
         "teamKalender": {
           "id": "teamKalender",
-          "name": "Placeholder",
+          "name": "Urlaubsplan",
           "parent": "shell",
           "controlId": "shellContent",
           "controlAggregation": "pages"

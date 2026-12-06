@@ -313,3 +313,40 @@
 	margin-top: var(--space-4);
 	flex-wrap: wrap;
 }
+
+/* ===================== Urlaubsplan / Kennzahlen ===================== */
+
+.hrHeaderRow {
+	gap: var(--space-4);
+}
+
+.hrKpiRow {
+	gap: var(--space-4);
+	margin-bottom: var(--space-5);
+}
+
+.hrKpi {
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+
+.hrKpi .sapMLabel {
+	color: var(--color-text-secondary);
+}
+
+.sapMText.hrKpiValue {
+	color: var(--color-heading);
+	font-size: var(--font-size-h2);
+	font-weight: 600;
+	margin-top: var(--space-2);
+}
+
+.hrCalendarCard {
+	padding: var(--space-2) 0 var(--space-4);
+	overflow: hidden;
+}
+
+.hrLegend,
+.sapMText.hrLegendHint {
+	padding: 0 var(--space-5);
+}

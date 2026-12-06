@@ -23,4 +23,7 @@ Teamkalender mit allen Urlauben und Abwesenheiten eines Monats.
 ## Stand
 
 - [x] Mockup (`mockup/`)
-- [ ] Code
+- [x] Code: Kalender (sap.m.PlanningCalendar, Monat/Woche) mit genehmigten und beantragten Abwesenheiten, Kennzahlen, Engpass-Hinweis, „Urlaub beantragen“ – `hrportal/webapp/view/Urlaubsplan.view.xml`, Routen `#/urlaubsplan` und `#/team/kalender` (KAN-75)
+- Mitarbeitende sehen nur sich selbst; Führungskraft ihr Team, Personalabteilung alle (Entscheidung 01.12.)
+- Datensparsamkeit: bei anderen keine Bemerkungen und kein Home-Office, sonstige Abwesenheiten nur als „Abwesend“
+- [ ] Teamauswahl (mehrere Teams), Liste „Meine Anträge“ (steht unter Abwesenheiten)

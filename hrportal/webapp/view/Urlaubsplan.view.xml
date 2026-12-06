@@ -1,0 +1,106 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.Urlaubsplan"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:unified="sap.ui.unified"
+	xmlns="sap.m">
+	<!--
+		Urlaubsplan / Teamkalender – KAN-75, Entwurf portal/04-urlaubsplan.
+		Dieselbe View für zwei Routen: #/urlaubsplan (alle) und #/team/kalender (nur Führungskraft/HR).
+
+		Berechtigungen (docs/05-rollen-berechtigungskonzept.md, Entscheidung 01.12.):
+		- Mitarbeitende sehen nur ihre eigenen Abwesenheiten, keinen Teamkalender
+		- Teamzeilen nur mit "teamKalender": Führungskraft = direkt Unterstellte, "teamKalender.alle" (HR) = alle
+		- Datensparsamkeit: bei anderen nur Urlaub oder "abwesend", keine Bemerkungen, kein Home-Office
+	-->
+	<Page id="page" showHeader="false" class="hrPage">
+		<VBox class="hrPageContent">
+			<FlexBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="hrHeaderRow">
+				<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+				<Button
+					id="requestButton"
+					text="{i18n>upRequest}"
+					icon="sap-icon://add"
+					type="Emphasized"
+					press=".onRequest"
+					visible="{access>/urlaub.beantragen}" />
+			</FlexBox>
+
+			<MessageStrip id="loadError" type="Error" showIcon="true" visible="{= !!${view>/error} }" text="{view>/error}" />
+
+			<!-- Kennzahlen (Entwurf: Resturlaub, Genehmigt, Offene Anträge, Team diese Woche) -->
+			<FlexBox id="kpiRow" wrap="Wrap" class="hrKpiRow" visible="{= !${view>/error} }">
+				<VBox class="hrCard hrKpi">
+					<Label text="{view>/kpi/restLabel}" />
+					<Text id="kpiRest" text="{view>/kpi/rest}" class="hrKpiValue" />
+				</VBox>
+				<VBox class="hrCard hrKpi">
+					<Label text="{view>/kpi/genehmigtLabel}" />
+					<Text id="kpiGenehmigt" text="{view>/kpi/genehmigt}" class="hrKpiValue" />
+				</VBox>
+				<VBox class="hrCard hrKpi">
+					<Label text="{i18n>upKpiOffen}" />
+					<Text id="kpiOffen" text="{view>/kpi/offen}" class="hrKpiValue" />
+				</VBox>
+				<VBox class="hrCard hrKpi" visible="{view>/team}">
+					<Label text="{i18n>upKpiTeam}" />
+					<Text id="kpiTeam" text="{view>/kpi/team}" class="hrKpiValue" />
+				</VBox>
+			</FlexBox>
+
+			<MessageStrip
+				id="engpassInfo"
+				type="Warning"
+				showIcon="true"
+				visible="{= !!${view>/engpass} }"
+				text="{view>/engpass}"
+				class="sapUiSmallMarginBottom" />
+
+			<VBox id="calendarCard" class="hrCard hrCalendarCard" visible="{= !${view>/error} }">
+				<PlanningCalendar
+					id="calendar"
+					rows="{path: 'plan>/rows', templateShareable: false}"
+					startDate="{plan>/startDate}"
+					firstDayOfWeek="1"
+					appointmentsVisualization="Filled"
+					stickyHeader="false"
+					legend="legend"
+					busy="{view>/busy}"
+					busyIndicatorDelay="0"
+					noDataText="{i18n>upNoData}"
+					startDateChange=".onRangeChange"
+					viewChange=".onRangeChange">
+					<rows>
+						<PlanningCalendarRow
+							title="{plan>title}"
+							text="{plan>text}"
+							enableAppointmentsDragAndDrop="false"
+							enableAppointmentsResize="false"
+							enableAppointmentsCreate="false"
+							appointments="{path: 'plan>appointments', templateShareable: false}">
+							<appointments>
+								<unified:CalendarAppointment
+									key="{plan>key}"
+									startDate="{plan>start}"
+									endDate="{plan>end}"
+									title="{plan>title}"
+									text="{plan>text}"
+									type="{plan>type}"
+									icon="{plan>icon}"
+									tentative="{plan>tentative}" />
+							</appointments>
+						</PlanningCalendarRow>
+					</rows>
+				</PlanningCalendar>
+
+				<PlanningCalendarLegend id="legend" class="hrLegend">
+					<appointmentItems>
+						<unified:CalendarLegendItem text="{i18n>upLegendUrlaub}" type="Type06" />
+						<unified:CalendarLegendItem text="{i18n>upLegendSonstige}" type="Type10" />
+					</appointmentItems>
+				</PlanningCalendarLegend>
+				<Text text="{i18n>upLegendBeantragt}" class="hrHint hrLegendHint" />
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>
