@@ -78,12 +78,15 @@ sap.ui.define([
 					});
 				},
 
-				/** Bemerkung im Detailfenster sichtbar (eigener Eintrag) oder nicht (andere Person). */
+				/**
+				 * Bemerkung im Detailfenster sichtbar (eigener Eintrag) oder nicht (andere Person).
+				 * Ohne searchOpenDialogs: Dort findet OPA nur gezeichnete Controls – ein ausgeblendetes Feld
+				 * wäre gar nicht auffindbar. Das Fenster hängt als "dependent" an der View, daher Suche über die View.
+				 */
 				iShouldSeeTheRemark: function (bVisible, sText) {
 					return this.waitFor({
 						id: "detailBemerkung",
 						viewName: sViewName,
-						searchOpenDialogs: true,
 						visible: false,
 						success: function (oText) {
 							if (bVisible) {
