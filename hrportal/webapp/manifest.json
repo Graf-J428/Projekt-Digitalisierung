@@ -207,7 +207,7 @@
         },
         "meineDaten": {
           "id": "meineDaten",
-          "name": "Placeholder",
+          "name": "MeineDaten",
           "parent": "shell",
           "controlId": "shellContent",
           "controlAggregation": "pages"

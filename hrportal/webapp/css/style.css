@@ -117,3 +117,65 @@
 .managerTile.sapMGT {
 	border-top: 0.25rem solid var(--color-primary);
 }
+
+/* ===================== Seitenbausteine (wiederverwendbar) ===================== */
+
+/* Zeile über dem Inhalt, z. B. Mitarbeiterauswahl der Personalabteilung */
+.hrToolbarRow {
+	gap: var(--space-3);
+	margin-bottom: var(--space-4);
+}
+
+.sapMLabel.hrToolbarLabel {
+	color: var(--color-text-secondary);
+}
+
+.sapMText.hrTextSecondary {
+	color: var(--color-text-secondary);
+}
+
+/* Quellenhinweis unter einem Formular (Entwurf: "Quelle: SAP HCM, Infotyp …") */
+.sapMText.hrSourceHint {
+	display: block;
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-small);
+	margin-top: var(--space-4);
+}
+
+/* Karte mit Reitern (IconTabBar) */
+.hrTabCard {
+	margin-top: var(--space-5);
+	padding: 0;
+	overflow: hidden;
+}
+
+/* ===================== Profilkopf (Fragment ProfileCard) ===================== */
+
+.hrProfileCard {
+	gap: var(--space-5);
+}
+
+.hrProfileName {
+	flex: 1 1 16rem;
+	min-width: 0;
+}
+
+.hrProfileName .sapMTitle {
+	color: var(--color-heading);
+	font-size: var(--font-size-h2);
+	font-weight: 600;
+}
+
+.hrProfileFacts {
+	gap: var(--space-6);
+}
+
+.hrFact .sapMLabel {
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-small);
+}
+
+.hrFact .sapMText {
+	color: var(--color-text);
+	margin-top: var(--space-1);
+}

@@ -27,4 +27,5 @@ Eigene Stammdaten einsehen und Änderungen beantragen.
 ## Stand
 
 - [x] Mockup (`mockup/`)
-- [ ] Code
+- [x] Code: Anzeige (Persönliche Daten, Anschrift, Bankverbindung) in `hrportal/webapp/view/MeineDaten.view.xml`, Route `#/profil` (KAN-103)
+- [ ] Code: Änderungen beantragen, Bildungsurlaub, Hinweis „Änderung in Prüfung“ (nächster Sprint, KAN-71)

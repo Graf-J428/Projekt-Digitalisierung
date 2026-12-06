@@ -79,7 +79,7 @@ Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout
 | `#/team/kalender` | Teamkalender (nur Führungskraft/HR) | `portal/04-urlaubsplan` |
 | `#/abwesenheiten` | Abwesenheiten | `portal/05-abwesenheiten` |
 | `#/zeiten` | Zeiterfassung | `portal/06-zeiterfassung` |
-| `#/profil` | Meine Daten | `portal/07-meine-daten-ess` |
+| `#/profil` | Meine Daten (Anzeige; Beispieldaten aus `localService/mockdata/Stammdaten.json`) | `portal/07-meine-daten-ess` |
 | `#/genehmigungen` | Genehmigungen | `portal/08-genehmigungen-mss` |
 | `#/assistent` | Assistent | `portal/09-assistent-chatbot` |
 | `#/leistungsbeurteilungen` | Leistungsbeurteilungen | `portal/10-leistungsbeurteilungen` |
