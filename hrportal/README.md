@@ -76,7 +76,7 @@ Anmeldung: In beiden Modi prüft die Login-Seite vorerst gegen `webapp/model/use
 TEST_FK01, TEST_HR01, TEST_NOROLE). Der Login gegen SAP folgt mit KAN-85.
 
 Testdaten ändern oder ergänzen: JSON-Dateien in `webapp/localService/mainService/data/` – eine Datei je Entitätsmenge
-(`StammdatenSet.json`, `UserInfoSet.json`), Feldnamen genau wie in `metadata.xml`. Datumswerte im Format
+(`StammdatenSet.json`, `UserInfoSet.json`, `AntragSet.json`, `KontingentSet.json`), Feldnamen genau wie in `metadata.xml`. Datumswerte im Format
 `"/Date(<Millisekunden seit 1970, UTC>)/"`. Den Aufbau des Service beschreibt `docs/07-odata-service.md`.
 
 Wenn der echte Service fertig ist: dessen `$metadata` als `metadata.xml` übernehmen und den Servicenamen
@@ -102,7 +102,7 @@ Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout
 | `#/mitarbeiterverzeichnis` | Mitarbeiterverzeichnis | `portal/03-mitarbeiterverzeichnis` |
 | `#/urlaubsplan` | Urlaubsplan (eigene Urlaube und Anträge) | `portal/04-urlaubsplan` |
 | `#/team/kalender` | Teamkalender (nur Führungskraft/HR) | `portal/04-urlaubsplan` |
-| `#/abwesenheiten` | Abwesenheiten | `portal/05-abwesenheiten` |
+| `#/abwesenheiten` | Abwesenheiten (Antrag, Resturlaub, Zurückziehen; Daten aus `AntragSet`/`KontingentSet`) | `portal/05-abwesenheiten` |
 | `#/zeiten` | Zeiterfassung | `portal/06-zeiterfassung` |
 | `#/profil` | Meine Daten (Anzeige; Daten aus `StammdatenSet`) | `portal/07-meine-daten-ess` |
 | `#/genehmigungen` | Genehmigungen | `portal/08-genehmigungen-mss` |

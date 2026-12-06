@@ -1,0 +1,58 @@
+[
+	{
+		"Pernr": "00001116",
+		"Jahr": "2026",
+		"Anspruch": "30.0",
+		"Genommen": "12.0",
+		"Rest": "18.0"
+	},
+	{
+		"Pernr": "00001116",
+		"Jahr": "2027",
+		"Anspruch": "30.0",
+		"Genommen": "0.0",
+		"Rest": "30.0"
+	},
+	{
+		"Pernr": "00001117",
+		"Jahr": "2026",
+		"Anspruch": "30.0",
+		"Genommen": "14.0",
+		"Rest": "16.0"
+	},
+	{
+		"Pernr": "00001117",
+		"Jahr": "2027",
+		"Anspruch": "30.0",
+		"Genommen": "0.0",
+		"Rest": "30.0"
+	},
+	{
+		"Pernr": "00001112",
+		"Jahr": "2026",
+		"Anspruch": "30.0",
+		"Genommen": "20.0",
+		"Rest": "10.0"
+	},
+	{
+		"Pernr": "00001112",
+		"Jahr": "2027",
+		"Anspruch": "30.0",
+		"Genommen": "0.0",
+		"Rest": "30.0"
+	},
+	{
+		"Pernr": "00001113",
+		"Jahr": "2026",
+		"Anspruch": "30.0",
+		"Genommen": "16.0",
+		"Rest": "14.0"
+	},
+	{
+		"Pernr": "00001113",
+		"Jahr": "2027",
+		"Anspruch": "30.0",
+		"Genommen": "0.0",
+		"Rest": "30.0"
+	}
+]

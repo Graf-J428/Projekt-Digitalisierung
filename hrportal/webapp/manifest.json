@@ -71,7 +71,8 @@
         "settings": {
           "defaultBindingMode": "OneWay",
           "defaultCountMode": "None",
-          "useBatch": true
+          "useBatch": true,
+          "defaultUpdateMethod": "MERGE"
         }
       },
       "i18n": {
@@ -255,7 +256,7 @@
         },
         "abwesenheiten": {
           "id": "abwesenheiten",
-          "name": "Placeholder",
+          "name": "Abwesenheiten",
           "parent": "shell",
           "controlId": "shellContent",
           "controlAggregation": "pages"

@@ -179,3 +179,100 @@
 	color: var(--color-text);
 	margin-top: var(--space-1);
 }
+
+/* ===================== Formulare und Abläufe (z. B. Abwesenheiten) ===================== */
+
+.sapMText.hrPageSubtitle {
+	color: var(--color-text-secondary);
+	margin-top: var(--space-2);
+}
+
+/* Raster aus Karten nebeneinander (sap.ui.layout.Grid); Abstand über die Karten selbst */
+.hrGrid {
+	margin: 0 calc(-1 * var(--space-3));
+}
+
+.hrGrid .hrCard {
+	margin: 0 var(--space-3) var(--space-5);
+}
+
+.sapMTitle.hrCardTitle {
+	color: var(--color-heading);
+	font-size: var(--font-size-h2);
+	font-weight: 600;
+	margin-bottom: var(--space-4);
+}
+
+.sapMLabel.hrFieldLabel {
+	margin-top: var(--space-4);
+	margin-bottom: var(--space-1);
+}
+
+.hrFormRow {
+	gap: var(--space-4);
+}
+
+.hrFormField {
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+
+/* Hinweisfläche unter dem Zeitraum (Entwurf: halber Tag, Arbeitstage, Resturlaub) */
+.hrInfoBox {
+	background-color: var(--color-bg);
+	border-radius: var(--radius-control);
+	padding: var(--space-3) var(--space-4);
+	margin-top: var(--space-4);
+	gap: var(--space-2);
+}
+
+.sapMText.hrStrong {
+	font-weight: 600;
+	color: var(--color-text);
+}
+
+.sapMText.hrHint {
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-small);
+	margin-top: var(--space-1);
+}
+
+.hrSegmented {
+	max-width: 100%;
+}
+
+/* Genehmigungsablauf: senkrechte Schrittfolge */
+.hrSteps {
+	margin-top: var(--space-4);
+}
+
+.hrStep {
+	gap: var(--space-3);
+	padding-bottom: var(--space-4);
+}
+
+.hrStepIcon {
+	flex: 0 0 auto;
+	margin-top: 2px;
+}
+
+.sapMText.hrStepTitle {
+	font-weight: 600;
+	color: var(--color-text);
+}
+
+/* Karte mit Tabelle: Tabelle bis an den Rand */
+.hrTableCard {
+	padding: var(--space-2) 0 0;
+	overflow: hidden;
+}
+
+.hrTableCard .hrCardToolbar {
+	padding: 0 var(--space-5);
+}
+
+.hrTableCard .sapMTitle {
+	color: var(--color-heading);
+	font-size: var(--font-size-h2);
+	font-weight: 600;
+}

@@ -10,6 +10,11 @@ sap.ui.define([
 	// Datumswerte aus SAP sind Kalendertage ohne Uhrzeit → immer in UTC rechnen,
 	// sonst kann je nach Zeitzone der Vortag angezeigt werden.
 	var oDateFormat = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy", UTC: true });
+	var oDayMonthFormat = DateFormat.getDateInstance({ pattern: "dd.MM.", UTC: true });
+
+	// Status eines Abwesenheitsantrags (B beantragt, G genehmigt, A abgelehnt, Z zurückgezogen)
+	var mStatusState = { B: "Information", G: "Success", A: "Error", Z: "None" };
+	var mStatusIcon = { B: "sap-icon://pending", G: "sap-icon://sys-enter-2", A: "sap-icon://error", Z: "sap-icon://undo" };
 
 	/**
 	 * Wandelt die Datumsformen in ein Date um, die vorkommen:
@@ -45,6 +50,48 @@ sap.ui.define([
 		date: function (vValue) {
 			var oDate = toDate(vValue);
 			return oDate ? oDateFormat.format(oDate) : "";
+		},
+
+		/**
+		 * Zeitraum kurz anzeigen: "26.11.2026" (ein Tag), "18.11. – 20.11.2026" (gleiches Jahr)
+		 * oder "28.12.2026 – 02.01.2027".
+		 * @param {string|Date} vVon erster Tag
+		 * @param {string|Date} vBis letzter Tag
+		 * @returns {string} Zeitraum oder ""
+		 */
+		dateRange: function (vVon, vBis) {
+			var oVon = toDate(vVon), oBis = toDate(vBis);
+			if (!oVon) {
+				return "";
+			}
+			if (!oBis || oDateFormat.format(oVon) === oDateFormat.format(oBis)) {
+				return oDateFormat.format(oVon);
+			}
+			var sStart = oVon.getUTCFullYear() === oBis.getUTCFullYear() ? oDayMonthFormat.format(oVon) : oDateFormat.format(oVon);
+			return sStart + " – " + oDateFormat.format(oBis);
+		},
+
+		/**
+		 * Anzahl Tage deutsch: 3 → "3", 2.5 / "2.5" → "2,5".
+		 * @param {number|string} vDays Tage (OData-Decimal kommt als Text)
+		 * @returns {string} Tage oder ""
+		 */
+		days: function (vDays) {
+			var f = parseFloat(vDays);
+			if (isNaN(f)) {
+				return "";
+			}
+			return (Math.round(f * 10) / 10).toString().replace(".", ",");
+		},
+
+		/** Farbe (ValueState) zum Antragsstatus. */
+		statusState: function (sStatus) {
+			return mStatusState[sStatus] || "None";
+		},
+
+		/** Symbol zum Antragsstatus – Status nie nur über Farbe zeigen (Styleguide). */
+		statusIcon: function (sStatus) {
+			return mStatusIcon[sStatus] || "";
 		},
 
 		/**
