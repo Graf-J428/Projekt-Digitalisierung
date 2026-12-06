@@ -50,7 +50,7 @@ sap.ui.define([
 			}
 
 			if (oComponent.hasPermission("profil.alle")) {
-				StammdatenService.getMitarbeiterListe().then(function (aList) {
+				StammdatenService.getMitarbeiterListe(oComponent.getModel()).then(function (aList) {
 					this._viewModel().setProperty("/employees", aList);
 				}.bind(this), function () {
 					this._viewModel().setProperty("/employees", []);
@@ -86,7 +86,7 @@ sap.ui.define([
 			oView.setProperty("/selectedPernr", sPernr);
 			oView.setProperty("/isOwn", bOwn);
 
-			return StammdatenService.getStammdaten(sPernr).then(function (oData) {
+			return StammdatenService.getStammdaten(this.getOwnerComponent().getModel(), sPernr).then(function (oData) {
 				this.getView().getModel("stammdaten").setData(oData);
 				var sName = oData.Person.Vorna + " " + oData.Person.Nachn;
 				oView.setProperty("/title", bOwn ? this._text("navMeineDaten") : this._text("profilTitleOther", [sName]));

@@ -44,18 +44,43 @@ Voraussetzung: Node.js (aktuelle LTS-Version) und eine Internetverbindung
 ```bash
 cd hrportal
 npm install
-npm start
+npm run start-mock
 ```
 
 | Befehl | Wozu |
 |---|---|
-| `npm start` | App in der Fiori-Launchpad-Vorschau öffnen (Standard) |
-| `npm run start-noflp` | App direkt über `index.html` öffnen, ohne Launchpad |
+| `npm run start-mock` | **App mit Testdaten** (Mockserver, ohne SAP) – für Entwicklung und Vorführung |
+| `npm run start-noflp` | App direkt über `index.html` öffnen, Daten aus **SAP** (Proxy in `ui5.yaml`) |
+| `npm start` | App in der Fiori-Launchpad-Vorschau öffnen, Daten aus **SAP** |
 | `npm run start-local` | wie `npm start`, SAPUI5 aber lokal statt vom CDN (`ui5-local.yaml`) |
 | `npm run unit-test` | Unit-Tests (QUnit) im Browser |
-| `npm run int-test` | Integrationstests (OPA5) im Browser |
+| `npm run int-test` | Integrationstests (OPA5) im Browser – laufen immer mit Testdaten |
 | `npm run lint` | Code-Prüfung mit ESLint (Fiori-Regeln) |
 | `npm run build` | Build nach `dist/` |
+
+## Testdaten oder SAP (KAN-69, KAN-100)
+
+Die App spricht immer denselben OData-Service an (`webapp/manifest.json` → `sap.app.dataSources.mainService`).
+Woher die Antworten kommen, entscheidet nur der Start:
+
+| Modus | Start | Woher kommen die Daten? |
+|---|---|---|
+| **Testdaten** | `npm run start-mock` (Adresse `index.html?mock=true`) | Mockserver im Browser: `webapp/localService/mainService/metadata.xml` + `data/*.json`. Oben in der Kopfzeile steht dann „Testdaten“. |
+| **SAP** | `npm run start-noflp` oder `npm start` | SAP Gateway über den Proxy in `ui5.yaml` (Abschnitt `backend` eintragen, sobald der Service steht – KAN-62/KAN-98) |
+
+So funktioniert der Schalter: `webapp/init.js` startet bei `?mock=true` zuerst `webapp/localService/mockserver.js`
+und danach die App. Der Code der Seiten ist in beiden Modi gleich. Die OPA-Tests starten den Mockserver selbst
+(`test/integration/arrangements/Startup.js`), laufen also nie gegen SAP.
+
+Anmeldung: In beiden Modi prüft die Login-Seite vorerst gegen `webapp/model/users.json` (TEST_MA01, TEST_MA02,
+TEST_FK01, TEST_HR01, TEST_NOROLE). Der Login gegen SAP folgt mit KAN-85.
+
+Testdaten ändern oder ergänzen: JSON-Dateien in `webapp/localService/mainService/data/` – eine Datei je Entitätsmenge
+(`StammdatenSet.json`, `UserInfoSet.json`), Feldnamen genau wie in `metadata.xml`. Datumswerte im Format
+`"/Date(<Millisekunden seit 1970, UTC>)/"`. Den Aufbau des Service beschreibt `docs/07-odata-service.md`.
+
+Wenn der echte Service fertig ist: dessen `$metadata` als `metadata.xml` übernehmen und den Servicenamen
+in `manifest.json` (`dataSources.mainService.uri`) anpassen – an anderen Stellen steht er nicht.
 
 Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout=15` aufrufen (Wert in Sekunden).
 
@@ -79,7 +104,7 @@ Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout
 | `#/team/kalender` | Teamkalender (nur Führungskraft/HR) | `portal/04-urlaubsplan` |
 | `#/abwesenheiten` | Abwesenheiten | `portal/05-abwesenheiten` |
 | `#/zeiten` | Zeiterfassung | `portal/06-zeiterfassung` |
-| `#/profil` | Meine Daten (Anzeige; Beispieldaten aus `localService/mockdata/Stammdaten.json`) | `portal/07-meine-daten-ess` |
+| `#/profil` | Meine Daten (Anzeige; Daten aus `StammdatenSet`) | `portal/07-meine-daten-ess` |
 | `#/genehmigungen` | Genehmigungen | `portal/08-genehmigungen-mss` |
 | `#/assistent` | Assistent | `portal/09-assistent-chatbot` |
 | `#/leistungsbeurteilungen` | Leistungsbeurteilungen | `portal/10-leistungsbeurteilungen` |
@@ -134,7 +159,9 @@ webapp/
   css/brand.css         Styleguide-Anpassung der UI5-Bedienelemente (nur bei "brand": "styleguide")
   css/style.css         Eigene Bausteine (hr…-Klassen), nur mit Tokens
   fonts/                IBM Plex Sans/Mono (lokal, OFL-Lizenz)
-  model/                Testdaten (users, tiles, permissions), navigation.json, design.json, Geräte-Modell
+  init.js               Startdatei: entscheidet Testdaten (?mock=true) oder SAP, startet dann die App
+  localService/         Mockserver + OData-Testdaten (metadata.xml, data/*.json) – nicht im Build enthalten
+  model/                Testbenutzer (users), Kacheln, Berechtigungen, navigation.json, design.json, Datenzugriff (…Service.js), Formatter
   view/                 XML-Views: App, Login, Shell (Rahmen), Home, Placeholder, NotAuthorized
   view/fragments/       Wiederverwendbare Bausteine (PageHeader)
   controller/           Controller zu den Views
