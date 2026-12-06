@@ -355,3 +355,29 @@
 .hrPopoverContent {
 	padding: var(--space-4);
 }
+
+/* ===================== Mitarbeiterverzeichnis ===================== */
+
+.hrFilterBar {
+	gap: var(--space-4);
+	margin-bottom: var(--space-5);
+}
+
+.hrFilterField {
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+
+.hrFilterField.hrFilterWide {
+	flex: 2 1 18rem;
+}
+
+.hrNameCell {
+	gap: var(--space-3);
+}
+
+.hrFactList .sapMLabel {
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-small);
+	margin-top: var(--space-3);
+}

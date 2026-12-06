@@ -132,6 +132,25 @@ Aufruf: `KontingentSet(Pernr='00001116',Jahr='2026')`
 | `Genommen` | Decimal(5,1) | genommener bzw. genehmigter Urlaub |
 | `Rest` | Decimal(5,1) | Anspruch minus Genommen (offene Anträge zieht das Frontend selbst ab) |
 
+## Entität `Verzeichnis` – Mitarbeiterverzeichnis (KAN-74)
+
+**Nur dienstliche Daten.** Bewusst eigene Entität statt `Stammdaten`, damit Privatanschrift, Bankverbindung und
+Daten zur Person gar nicht erst im Verzeichnis-Aufruf stecken. Lesbar für alle Rollen.
+
+Aufruf: `VerzeichnisSet?$select=Pernr,Vorna,Nachn,Plstx,Orgtx,Fuehrungskraft,Telnr,Email,Raum,Status,StatusBis&$orderby=Nachn,Vorna`
+
+| Eigenschaft | Typ | Quelle | Anzeige |
+|---|---|---|---|
+| `Pernr` (Schlüssel) | String(8) | PERNR | Personalnummer |
+| `Vorna`, `Nachn` | String(40) | IT0002 | Name |
+| `Plstx`, `Orgtx` | String(40) | IT0001 (Texte) | Planstelle, Organisationseinheit |
+| `Fuehrungskraft` | String(80) | Leiter der Org-Einheit | Vorgesetzt |
+| `Telnr` | String(30) | IT0105 Subtyp 0020 (Telefon dienstlich) | Telefon |
+| `Email` | String(241) | IT0105 Subtyp 0010 (E-Mail) | E-Mail |
+| `Raum` | String(40) | IT0032 (Interne Daten) oder Z-Feld | Büro |
+| `Status` | String(1) | heute: `A` anwesend, `H` Home-Office (IT2002), `X` abwesend (IT2001) | Status – **ohne Grund** |
+| `StatusBis` | DateTime (Datum) | Ende der heutigen Abwesenheit | „Abwesend bis …“ |
+
 ## Offene Fragen an das Backend
 
 1. Echter Servicename und SAP-System (Host, Port, Mandant) für `hrportal/ui5.yaml` (KAN-98)?
@@ -139,3 +158,4 @@ Aufruf: `KontingentSet(Pernr='00001116',Jahr='2026')`
 3. Eintrittsdatum aus IT0000 (Maßnahme) oder IT0041 (Datumsangaben)?
 4. Welche Abwesenheits-/Anwesenheitsarten (AWART) gehören zu den fünf Arten in `Antrag.Art`?
 5. Anträge in einer Z-Tabelle speichern (Status, Genehmiger) – oder ein Standard-Workflow?
+6. Büro/Raum: Ist das in IT0032 gepflegt, oder lassen wir das Feld weg?

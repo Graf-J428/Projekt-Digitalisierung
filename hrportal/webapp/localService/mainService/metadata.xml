@@ -100,10 +100,30 @@
 				<Property Name="Rest" Type="Edm.Decimal" Precision="5" Scale="1" sap:label="Rest" />
 			</EntityType>
 
+			<!-- Mitarbeiterverzeichnis (KAN-74): NUR dienstliche Daten (IT0001, IT0105, Raum) und Status ohne Grund.
+			     Keine privaten Daten (Anschrift, Bank, Geburtsdatum) – dafür bewusst eigene Entität statt Stammdaten. -->
+			<EntityType Name="Verzeichnis" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="Pernr" />
+				</Key>
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="Vorna" Type="Edm.String" MaxLength="40" sap:label="Vorname" />
+				<Property Name="Nachn" Type="Edm.String" MaxLength="40" sap:label="Nachname" />
+				<Property Name="Plstx" Type="Edm.String" MaxLength="40" sap:label="Planstelle" />
+				<Property Name="Orgtx" Type="Edm.String" MaxLength="40" sap:label="Organisationseinheit" />
+				<Property Name="Fuehrungskraft" Type="Edm.String" MaxLength="80" sap:label="Vorgesetzt" />
+				<Property Name="Telnr" Type="Edm.String" MaxLength="30" sap:label="Telefon (dienstlich)" />
+				<Property Name="Email" Type="Edm.String" MaxLength="241" sap:label="E-Mail (dienstlich)" />
+				<Property Name="Raum" Type="Edm.String" MaxLength="40" sap:label="Büro" />
+				<Property Name="Status" Type="Edm.String" MaxLength="1" sap:label="Status heute" />
+				<Property Name="StatusBis" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Abwesend bis" />
+			</EntityType>
+
 			<EntityContainer Name="ZHR_PORTAL_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
 				<EntitySet Name="UserInfoSet" EntityType="ZHR_PORTAL_SRV.UserInfo" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1" />
 				<EntitySet Name="StammdatenSet" EntityType="ZHR_PORTAL_SRV.Stammdaten" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
 				<EntitySet Name="AntragSet" EntityType="ZHR_PORTAL_SRV.Antrag" sap:creatable="true" sap:updatable="true" sap:deletable="false" sap:content-version="1" />
+				<EntitySet Name="VerzeichnisSet" EntityType="ZHR_PORTAL_SRV.Verzeichnis" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
 				<EntitySet Name="KontingentSet" EntityType="ZHR_PORTAL_SRV.Kontingent" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
 			</EntityContainer>
 		</Schema>

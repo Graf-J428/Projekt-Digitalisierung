@@ -236,7 +236,7 @@
         },
         "mitarbeiterverzeichnis": {
           "id": "mitarbeiterverzeichnis",
-          "name": "Placeholder",
+          "name": "Mitarbeiterverzeichnis",
           "parent": "shell",
           "controlId": "shellContent",
           "controlAggregation": "pages"

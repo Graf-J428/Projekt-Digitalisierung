@@ -99,7 +99,7 @@ Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout
 |---|---|---|
 | `#/login` (auch `#/`) | Login | `portal/01-login` |
 | `#/home` | Startseite | `portal/02-startseite` |
-| `#/mitarbeiterverzeichnis` | Mitarbeiterverzeichnis | `portal/03-mitarbeiterverzeichnis` |
+| `#/mitarbeiterverzeichnis` | Mitarbeiterverzeichnis (Suche, Filter, dienstliche Kontaktdaten; Daten aus `VerzeichnisSet`) | `portal/03-mitarbeiterverzeichnis` |
 | `#/urlaubsplan` | Urlaubsplan: Kalender (Monat/Woche) mit eigenen Abwesenheiten; mit `teamKalender` zusätzlich das Team, Kennzahlen und Engpass-Hinweis | `portal/04-urlaubsplan` |
 | `#/team/kalender` | Teamkalender – dieselbe Seite, nur für Führungskraft/HR | `portal/04-urlaubsplan` |
 | `#/abwesenheiten` | Abwesenheiten (Antrag, Resturlaub, Zurückziehen; Daten aus `AntragSet`/`KontingentSet`) | `portal/05-abwesenheiten` |
