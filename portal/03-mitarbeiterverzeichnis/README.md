@@ -19,4 +19,5 @@ Kontaktdaten und Anwesenheit aller Mitarbeitenden.
 ## Stand
 
 - [x] Mockup (`mockup/`)
-- [ ] Code
+- [x] Code: Suche (Name, Personalnummer, Planstelle), Filter nach Organisationseinheit und Status, Tabelle, Detailkarte mit dienstlichen Kontaktdaten und „E-Mail schreiben“ – `hrportal/webapp/view/Mitarbeiterverzeichnis.view.xml`, Route `#/mitarbeiterverzeichnis` (KAN-74)
+- Bewusst weggelassen: „Profil öffnen“ (fremde Stammdaten) und „Exportieren“ (nicht im Ticket, Datenschutz)

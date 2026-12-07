@@ -1,0 +1,141 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.Mitarbeiterverzeichnis"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:l="sap.ui.layout"
+	xmlns="sap.m">
+	<!--
+		Mitarbeiterverzeichnis – KAN-74, Entwurf portal/03-mitarbeiterverzeichnis.
+		Berechtigung "verzeichnis": alle Rollen lesen. Nur dienstliche Daten (model/Verzeichnis.js → FELDER),
+		Status ohne Grund der Abwesenheit.
+		Bewusst nicht aus dem Entwurf übernommen: "Profil öffnen" (würde fremde Stammdaten zeigen)
+		und "Exportieren" (nicht im Ticket; Liste aller Mitarbeitenden – Datenschutz).
+	-->
+	<Page id="page" showHeader="false" class="hrPage">
+		<VBox class="hrPageContent">
+			<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+
+			<MessageStrip id="loadError" type="Error" showIcon="true" visible="{= !!${view>/error} }" text="{view>/error}" />
+
+			<!-- Suche und Filter -->
+			<FlexBox id="filterBar" wrap="Wrap" class="hrCard hrFilterBar" visible="{= !${view>/error} }">
+				<VBox class="hrFilterField hrFilterWide">
+					<Label text="{i18n>vzSuche}" labelFor="searchField" />
+					<SearchField
+						id="searchField"
+						value="{view>/suche}"
+						placeholder="{i18n>vzSuchePlaceholder}"
+						liveChange=".onFilter"
+						search=".onFilter"
+						width="100%" />
+				</VBox>
+				<VBox class="hrFilterField">
+					<Label text="{i18n>vzOrg}" labelFor="orgFilter" />
+					<Select
+						id="orgFilter"
+						width="100%"
+						selectedKey="{view>/org}"
+						items="{path: 'view>/orgs', templateShareable: false}"
+						change=".onFilter">
+						<core:Item key="{view>key}" text="{view>text}" />
+					</Select>
+				</VBox>
+				<VBox class="hrFilterField">
+					<Label text="{i18n>vzStatus}" labelFor="statusFilter" />
+					<Select id="statusFilter" width="100%" selectedKey="{view>/status}" change=".onFilter">
+						<core:Item key="" text="{i18n>vzAlle}" />
+						<core:Item key="A" text="{i18n>vzStatusA}" />
+						<core:Item key="H" text="{i18n>vzStatusH}" />
+						<core:Item key="X" text="{i18n>vzStatusX}" />
+					</Select>
+				</VBox>
+			</FlexBox>
+
+			<l:Grid id="mainGrid" defaultSpan="XL8 L8 M12 S12" hSpacing="0" vSpacing="0" containerQuery="true" class="hrGrid" visible="{= !${view>/error} }">
+				<VBox class="hrCard hrTableCard">
+					<layoutData>
+						<l:GridData span="XL8 L8 M12 S12" />
+					</layoutData>
+					<Table
+						id="directoryTable"
+						mode="SingleSelectMaster"
+						items="{path: 'vz>/treffer', templateShareable: false}"
+						selectionChange=".onSelect"
+						busy="{view>/busy}"
+						busyIndicatorDelay="0"
+						growing="true"
+						growingThreshold="20"
+						growingScrollToLoad="false"
+						noDataText="{i18n>vzNoData}"
+						popinLayout="GridSmall">
+						<headerToolbar>
+							<OverflowToolbar style="Clear">
+								<Title id="countTitle" text="{view>/countText}" level="H2" />
+							</OverflowToolbar>
+						</headerToolbar>
+						<columns>
+							<Column><Text text="{i18n>vzColName}" /></Column>
+							<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>profilPernr}" /></Column>
+							<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>vzOrg}" /></Column>
+							<Column><Text text="{i18n>vzStatus}" /></Column>
+						</columns>
+						<items>
+							<ColumnListItem>
+								<HBox alignItems="Center" class="hrNameCell">
+									<Avatar initials="{parts: ['vz>Vorna', 'vz>Nachn'], formatter: '.formatter.initials'}" displaySize="XS" decorative="true" />
+									<VBox>
+										<Text text="{vz>Vorna} {vz>Nachn}" class="hrStepTitle" />
+										<Text text="{vz>Plstx}" class="hrHint" />
+									</VBox>
+								</HBox>
+								<Text text="{vz>Pernr}" class="hrMono" />
+								<Text text="{vz>Orgtx}" />
+								<ObjectStatus
+									text="{parts: ['vz>Status', 'vz>StatusBis'], formatter: '.formatStatus'}"
+									state="{path: 'vz>Status', formatter: '.formatStatusState'}"
+									icon="{path: 'vz>Status', formatter: '.formatStatusIcon'}" />
+							</ColumnListItem>
+						</items>
+					</Table>
+				</VBox>
+
+				<!-- Kontaktdaten der gewählten Person -->
+				<VBox id="detailCard" class="hrCard" visible="{= !!${sel>/Pernr} }">
+					<layoutData>
+						<l:GridData span="XL4 L4 M12 S12" />
+					</layoutData>
+					<HBox alignItems="Center" class="hrNameCell sapUiSmallMarginBottom">
+						<Avatar initials="{parts: ['sel>/Vorna', 'sel>/Nachn'], formatter: '.formatter.initials'}" displaySize="M" decorative="true" />
+						<VBox>
+							<Title id="detailName" text="{sel>/Vorna} {sel>/Nachn}" level="H2" wrapping="true" class="hrCardTitle" />
+							<Text text="{sel>/Plstx}" class="hrTextSecondary" />
+						</VBox>
+					</HBox>
+					<VBox class="hrFactList">
+						<Label text="{i18n>profilPernr}" />
+						<Text text="{sel>/Pernr}" class="hrMono" />
+						<Label text="{i18n>vzEinheit}" />
+						<Text text="{sel>/Orgtx}" />
+						<Label text="{i18n>vzVorgesetzt}" />
+						<Text text="{sel>/Fuehrungskraft}" />
+						<Label text="{i18n>vzTelefon}" />
+						<Link id="detailTelefon" text="{sel>/Telnr}" href="{sel>/telHref}" />
+						<Label text="{i18n>vzEmail}" />
+						<Link id="detailEmail" text="{sel>/Email}" href="{sel>/mailHref}" />
+						<Label text="{i18n>vzBuero}" />
+						<Text text="{sel>/Raum}" />
+					</VBox>
+					<Button
+						id="mailButton"
+						text="{i18n>vzMail}"
+						icon="sap-icon://email"
+						type="Emphasized"
+						width="100%"
+						press=".onMail"
+						enabled="{= !!${sel>/Email} }"
+						class="sapUiMediumMarginTop" />
+				</VBox>
+			</l:Grid>
+		</VBox>
+	</Page>
+</mvc:View>
