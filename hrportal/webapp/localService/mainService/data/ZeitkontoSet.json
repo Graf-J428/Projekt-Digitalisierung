@@ -1,0 +1,22 @@
+[
+	{
+		"Pernr": "00001116",
+		"GleitzeitMin": 750,
+		"Stichtag": "/Date(1796342400000)/"
+	},
+	{
+		"Pernr": "00001117",
+		"GleitzeitMin": 195,
+		"Stichtag": "/Date(1796342400000)/"
+	},
+	{
+		"Pernr": "00001112",
+		"GleitzeitMin": 1300,
+		"Stichtag": "/Date(1796342400000)/"
+	},
+	{
+		"Pernr": "00001113",
+		"GleitzeitMin": -90,
+		"Stichtag": "/Date(1796342400000)/"
+	}
+]

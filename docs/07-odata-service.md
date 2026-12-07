@@ -151,6 +151,62 @@ Aufruf: `VerzeichnisSet?$select=Pernr,Vorna,Nachn,Plstx,Orgtx,Fuehrungskraft,Tel
 | `Status` | String(1) | heute: `A` anwesend, `H` Home-Office (IT2002), `X` abwesend (IT2001) | Status – **ohne Grund** |
 | `StatusBis` | DateTime (Datum) | Ende der heutigen Abwesenheit | „Abwesend bis …“ |
 
+## Zeiterfassung – Entitäten `Zeitbuchung`, `Zeitkonto`, `Zeitkorrektur` (KAN-76)
+
+Lesen: ESS/MSS nur die **eigenen** Zeiten, HR alle (nur lesen). Korrekturen beantragen nur für sich selbst.
+
+### `Zeitbuchung` – ein Satz je Person und Tag
+
+Aufruf: `ZeitbuchungSet?$filter=Pernr eq '00001116'&$orderby=Datum`. Das Frontend filtert den Zeitraum derzeit im
+Browser. **Wunsch an das Backend:** zusätzlich `and Datum ge datetime'…' and Datum le datetime'…'` unterstützen,
+dann wird der Filter in `model/ZeitService.js` ergänzt.
+
+| Eigenschaft | Typ | Quelle | Bedeutung |
+|---|---|---|---|
+| `Pernr`, `Datum` (Schlüssel) | String(8), DateTime (Datum) | | Person und Tag |
+| `Kommen`, `Gehen` | String(5) `HH:MM` | IT2011 (Zeitereignisse P10/P20) | erste Kommen- und letzte Gehen-Buchung; leer = nicht gestempelt |
+| `PauseMin` | Int32 | Pausenplan bzw. Zeitereignisse P15/P25 | Pause in Minuten |
+| `SollMin` | Int32 | Tagesarbeitszeitplan | Sollzeit; 0 an freien Tagen und bei ganztägiger Abwesenheit |
+| `Hinweis` | String(40) | Tagesart, Abwesenheits-/Anwesenheitsart | z. B. „Urlaub“, „Home-Office“, „Gleitzeit-Abbau“ |
+
+Ist (Gehen − Kommen − Pause) und Saldo (Ist − Soll) rechnet das Frontend (`model/Zeit.js`).
+
+### `Zeitkonto` – Gleitzeitkonto
+
+Aufruf: `ZeitkontoSet('00001116')` → `GleitzeitMin` (Int32, Saldo in Minuten aus der Zeitauswertung, Tabelle ZES/SALDO)
+und `Stichtag` (Stand der letzten Zeitauswertung).
+
+### `Zeitkorrektur` – Antrag auf Arbeitszeitänderung
+
+Aufrufe: `ZeitkorrekturSet?$filter=Pernr eq '00001116'&$orderby=EingereichtAm desc` (eigene), `POST ZeitkorrekturSet`
+(neu), `MERGE ZeitkorrekturSet('<AntragId>')` mit `{ "Status": "Z" }` (zurückziehen).
+Genehmigungen wie bei `Antrag`: `ZeitkorrekturSet?$filter=Status eq 'B' and GenehmigerPernr eq '<eigene Pernr>'`
+(Führungskraft; HR ohne `GenehmigerPernr`) und `MERGE … { "Status": "G" | "A", "EntschiedenAm": …, "Begruendung": "…" }`.
+
+| Eigenschaft | Typ | Bedeutung |
+|---|---|---|
+| `AntragId` (Schlüssel) | String(32) | Antragsnummer (GUID vom Frontend, Backend darf eigene vergeben) |
+| `Pernr`, `Ename` | String(8), String(40) | antragstellende Person |
+| `Datum` | DateTime (Datum) | korrigierter Tag |
+| `KommenAlt`, `GehenAlt`, `PauseAltMin` | String(5), String(5), Int32 | Buchung beim Einreichen (leer, wenn nicht gestempelt) |
+| `KommenNeu`, `GehenNeu`, `PauseNeuMin` | String(5), String(5), Int32 | gewünschte Zeiten |
+| `Bemerkung` | String(255) | Begründung der antragstellenden Person (Pflicht) |
+| `Status` | String(1) | `B` beantragt · `G` genehmigt · `A` abgelehnt · `Z` zurückgezogen |
+| `Genehmiger`, `GenehmigerPernr` | String(80), String(8) | Führungskraft (Vorschlag aus dem Frontend, Backend ermittelt selbst) |
+| `EingereichtAm`, `EntschiedenAm` | DateTime | Zeitpunkte |
+| `Begruendung` | String(255) | Kommentar der Führungskraft (bei Ablehnung Pflicht) |
+
+**Prüfungen im Backend (Frontend prüft nur vorab):**
+- Personalnummer aus dem angemeldeten Benutzer; nur eigene Tage, nicht in der Zukunft, je Tag nur eine offene Korrektur.
+- Gehen nach Kommen; Arbeitszeitgesetz: höchstens 10 h (§ 3), über 6 h mindestens 30 min, über 9 h mindestens 45 min Pause (§ 4).
+- `*Alt`-Werte selbst aus IT2011 lesen, nicht aus der Anfrage übernehmen.
+- Genehmigen nur direkt Unterstellte (HR: alle), **nie eigene** (Vier-Augen-Prinzip); erst danach Zeitereignisse in
+  IT2011 ändern und die Zeitauswertung (Gleitzeitkonto) neu laufen lassen.
+- Zurückziehen nur eigene mit Status `B`.
+
+**PDF-Export:** erzeugt das Frontend selbst (`model/Pdf.js`, `model/Zeitauswertung.js`) aus `ZeitbuchungSet`,
+`ZeitkontoSet` und genehmigten `AntragSet`-Einträgen – kein eigener Aufruf nötig.
+
 ## Offene Fragen an das Backend
 
 1. Echter Servicename und SAP-System (Host, Port, Mandant) für `hrportal/ui5.yaml` (KAN-98)?
@@ -159,3 +215,5 @@ Aufruf: `VerzeichnisSet?$select=Pernr,Vorna,Nachn,Plstx,Orgtx,Fuehrungskraft,Tel
 4. Welche Abwesenheits-/Anwesenheitsarten (AWART) gehören zu den fünf Arten in `Antrag.Art`?
 5. Anträge in einer Z-Tabelle speichern (Status, Genehmiger) – oder ein Standard-Workflow?
 6. Büro/Raum: Ist das in IT0032 gepflegt, oder lassen wir das Feld weg?
+7. Zeiterfassung: Gibt es im System Zeitereignisse (IT2011) und eine laufende Zeitauswertung, oder nur
+   Soll-Zeiten (dann Testdaten im Z-Format)? Welche Zeitart ist der Gleitzeitsaldo?

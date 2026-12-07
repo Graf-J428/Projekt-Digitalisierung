@@ -22,4 +22,6 @@ Gebuchte Arbeitszeiten prüfen, Korrekturen beantragen und Auswertungen exportie
 ## Stand
 
 - [x] Mockup (`mockup/`)
-- [ ] Code
+- [x] Code: Kennzahlen, Wochentabelle mit Summe, Zeitkorrektur beantragen (Prüfung inkl. Arbeitszeitgesetz) und zurückziehen, Gegenüberstellung bisher/neu, PDF-Export der Monatsauswertung (Tagesübersicht, Saldenentwicklung, Abwesenheiten), Personalabteilung: alle nur lesen – `hrportal/webapp/view/Zeiterfassung.view.xml`, Route `#/zeiten` (KAN-76)
+- PDF ohne Fremdbibliothek: `hrportal/webapp/model/Pdf.js` (Standardschriften, nichts eingebettet), Inhalt in `model/Zeitauswertung.js`
+- Bewusst weggelassen: „Antrag bearbeiten“ (stattdessen zurückziehen und neu stellen, wie bei Abwesenheiten)

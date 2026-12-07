@@ -119,11 +119,62 @@
 				<Property Name="StatusBis" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Abwesend bis" />
 			</EntityType>
 
+			<!-- Zeiterfassung (KAN-76): ein Satz je Person und Tag. Kommen/Gehen aus IT2011 (Zeitereignisse, P10/P20),
+			     Soll aus dem Tagesarbeitszeitplan, Hinweis = Text der Tagesart/Abwesenheit. Ist und Saldo rechnet das Frontend. -->
+			<EntityType Name="Zeitbuchung" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="Pernr" />
+					<PropertyRef Name="Datum" />
+				</Key>
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="Datum" Type="Edm.DateTime" Nullable="false" Precision="0" sap:display-format="Date" sap:label="Tag" />
+				<Property Name="Kommen" Type="Edm.String" MaxLength="5" sap:label="Kommen (HH:MM)" />
+				<Property Name="Gehen" Type="Edm.String" MaxLength="5" sap:label="Gehen (HH:MM)" />
+				<Property Name="PauseMin" Type="Edm.Int32" sap:label="Pause in Minuten" />
+				<Property Name="SollMin" Type="Edm.Int32" sap:label="Sollzeit in Minuten" />
+				<Property Name="Hinweis" Type="Edm.String" MaxLength="40" sap:label="Hinweis" />
+			</EntityType>
+			<!-- Gleitzeitkonto aus der Zeitauswertung (Zeitart Gleitzeitsaldo, Tabelle ZES/SALDO) -->
+			<EntityType Name="Zeitkonto" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="Pernr" />
+				</Key>
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="GleitzeitMin" Type="Edm.Int32" sap:label="Gleitzeitsaldo in Minuten" />
+				<Property Name="Stichtag" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Stand" />
+			</EntityType>
+			<!-- Antrag auf Arbeitszeitänderung (KAN-76): geht an die Führungskraft (Genehmigungen),
+			     erst nach Genehmigung ändert das Backend die Zeitereignisse in IT2011. -->
+			<EntityType Name="Zeitkorrektur" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="AntragId" />
+				</Key>
+				<Property Name="AntragId" Type="Edm.String" Nullable="false" MaxLength="32" sap:label="Antrag" />
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="Ename" Type="Edm.String" MaxLength="40" sap:label="Name" />
+				<Property Name="Datum" Type="Edm.DateTime" Nullable="false" Precision="0" sap:display-format="Date" sap:label="Tag" />
+				<Property Name="KommenAlt" Type="Edm.String" MaxLength="5" sap:label="Kommen bisher" />
+				<Property Name="GehenAlt" Type="Edm.String" MaxLength="5" sap:label="Gehen bisher" />
+				<Property Name="PauseAltMin" Type="Edm.Int32" sap:label="Pause bisher" />
+				<Property Name="KommenNeu" Type="Edm.String" MaxLength="5" sap:label="Kommen neu" />
+				<Property Name="GehenNeu" Type="Edm.String" MaxLength="5" sap:label="Gehen neu" />
+				<Property Name="PauseNeuMin" Type="Edm.Int32" sap:label="Pause neu" />
+				<Property Name="Bemerkung" Type="Edm.String" MaxLength="255" sap:label="Begründung (Mitarbeiter)" />
+				<Property Name="Status" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Status" />
+				<Property Name="Genehmiger" Type="Edm.String" MaxLength="80" sap:label="Genehmigung durch" />
+				<Property Name="GenehmigerPernr" Type="Edm.String" MaxLength="8" sap:label="Personalnummer Genehmiger" />
+				<Property Name="EingereichtAm" Type="Edm.DateTime" Precision="0" sap:label="Eingereicht am" />
+				<Property Name="EntschiedenAm" Type="Edm.DateTime" Precision="0" sap:label="Entschieden am" />
+				<Property Name="Begruendung" Type="Edm.String" MaxLength="255" sap:label="Kommentar Führungskraft" />
+			</EntityType>
 			<EntityContainer Name="ZHR_PORTAL_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
 				<EntitySet Name="UserInfoSet" EntityType="ZHR_PORTAL_SRV.UserInfo" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1" />
 				<EntitySet Name="StammdatenSet" EntityType="ZHR_PORTAL_SRV.Stammdaten" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
 				<EntitySet Name="AntragSet" EntityType="ZHR_PORTAL_SRV.Antrag" sap:creatable="true" sap:updatable="true" sap:deletable="false" sap:content-version="1" />
 				<EntitySet Name="VerzeichnisSet" EntityType="ZHR_PORTAL_SRV.Verzeichnis" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
+				<EntitySet Name="ZeitbuchungSet" EntityType="ZHR_PORTAL_SRV.Zeitbuchung" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
+				<EntitySet Name="ZeitkontoSet" EntityType="ZHR_PORTAL_SRV.Zeitkonto" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
+				<EntitySet Name="ZeitkorrekturSet" EntityType="ZHR_PORTAL_SRV.Zeitkorrektur" sap:creatable="true" sap:updatable="true" sap:deletable="false" sap:content-version="1" />
 				<EntitySet Name="KontingentSet" EntityType="ZHR_PORTAL_SRV.Kontingent" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
 			</EntityContainer>
 		</Schema>

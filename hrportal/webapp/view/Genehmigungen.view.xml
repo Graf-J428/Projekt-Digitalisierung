@@ -12,6 +12,7 @@
 		- Seite öffnen: "genehmigungen" (MSS, HR) – prüft der Route Guard
 		- Entscheiden: "genehmigungen.genehmigen"; nie eigene Anträge (Vier-Augen-Prinzip)
 		- Führungskraft: nur direkt Unterstellte; "genehmigungen.alle" (HR): alle offenen Anträge
+		Zeitkorrekturen aus der Zeiterfassung (KAN-76) erscheinen als Art "Zeitkorrektur" mit bisher/neu.
 		Bewusst nicht aus dem Entwurf übernommen: "Profil ansehen" (Führungskräfte sehen keine
 		fremden Stammdaten), Überschneidungen im Team und Vertretung (noch keine Daten).
 	-->
@@ -87,7 +88,7 @@
 							<Label text="{i18n>genZeitraum}" />
 							<Text id="detailZeitraum" text="{parts: ['sel>/Begda', 'sel>/Endda'], formatter: '.formatter.dateRange'}" class="hrMono" />
 						</VBox>
-						<VBox class="hrFact">
+						<VBox class="hrFact" visible="{= ${sel>/Art} !== 'ZEITKORREKTUR' }">
 							<Label text="{i18n>genArbeitstage}" />
 							<Text id="detailTage" text="{sel>/tageText}" class="hrMono" />
 						</VBox>
@@ -96,6 +97,29 @@
 							<Text id="detailRest" text="{sel>/restDanach}" class="hrMono" />
 						</VBox>
 					</FlexBox>
+
+					<!-- Zeitkorrektur (KAN-76): bisherige und neue Zeiten -->
+					<Table
+						id="detailCompare"
+						visible="{= ${sel>/Art} === 'ZEITKORREKTUR' }"
+						items="{path: 'sel>/vergleich', templateShareable: false}"
+						class="hrCompare sapUiSmallMarginTop">
+						<columns>
+							<Column><Text text="{i18n>zeitVglBuchung}" /></Column>
+							<Column><Text text="{i18n>zeitVglBisher}" /></Column>
+							<Column><Text text="{i18n>zeitVglNeu}" /></Column>
+						</columns>
+						<items>
+							<ColumnListItem>
+								<customData>
+									<core:CustomData key="geaendert" value="{= String(${sel>geaendert}) }" writeToDom="true" />
+								</customData>
+								<Text text="{sel>label}" />
+								<Text text="{sel>alt}" class="hrMono hrAlt" />
+								<Text text="{sel>neu}" class="hrMono hrNeu" />
+							</ColumnListItem>
+						</items>
+					</Table>
 
 					<VBox visible="{= !!${sel>/Bemerkung} }" class="sapUiSmallMarginTop">
 						<Label text="{i18n>genBemerkung}" />

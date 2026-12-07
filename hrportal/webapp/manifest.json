@@ -264,7 +264,7 @@
         },
         "zeiterfassung": {
           "id": "zeiterfassung",
-          "name": "Placeholder",
+          "name": "Zeiterfassung",
           "parent": "shell",
           "controlId": "shellContent",
           "controlAggregation": "pages"

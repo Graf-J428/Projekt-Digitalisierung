@@ -6,7 +6,8 @@ sap.ui.define([
 	"./AbwesenheitenJourney",
 	"./GenehmigungenJourney",
 	"./UrlaubsplanJourney",
-	"./MitarbeiterverzeichnisJourney"
+	"./MitarbeiterverzeichnisJourney",
+	"./ZeiterfassungJourney"
 ], function (Opa5, Startup) {
 	"use strict";
 
