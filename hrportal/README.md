@@ -103,9 +103,9 @@ Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout
 | `#/urlaubsplan` | Urlaubsplan: Kalender (Monat/Woche) mit eigenen Abwesenheiten; mit `teamKalender` zusätzlich das Team, Kennzahlen und Engpass-Hinweis | `portal/04-urlaubsplan` |
 | `#/team/kalender` | Teamkalender – dieselbe Seite, nur für Führungskraft/HR | `portal/04-urlaubsplan` |
 | `#/abwesenheiten` | Abwesenheiten (Antrag, Resturlaub, Zurückziehen; Daten aus `AntragSet`/`KontingentSet`) | `portal/05-abwesenheiten` |
-| `#/zeiten` | Zeiterfassung | `portal/06-zeiterfassung` |
+| `#/zeiten` | Zeiterfassung (Woche, Zeitkorrektur beantragen → Genehmigungen, Monatsauswertung als PDF; HR: alle nur lesen) | `portal/06-zeiterfassung` |
 | `#/profil` | Meine Daten (Anzeige; Daten aus `StammdatenSet`) | `portal/07-meine-daten-ess` |
-| `#/genehmigungen` | Genehmigungen (offene Anträge entscheiden; Führungskraft: Team, Personalabteilung: alle) | `portal/08-genehmigungen-mss` |
+| `#/genehmigungen` | Genehmigungen (offene Abwesenheitsanträge und Zeitkorrekturen entscheiden; Führungskraft: Team, Personalabteilung: alle) | `portal/08-genehmigungen-mss` |
 | `#/assistent` | Assistent | `portal/09-assistent-chatbot` |
 | `#/leistungsbeurteilungen` | Leistungsbeurteilungen | `portal/10-leistungsbeurteilungen` |
 | `#/reisekosten` | Reisekosten | `portal/11-reisekosten` |

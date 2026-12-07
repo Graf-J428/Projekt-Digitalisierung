@@ -1,0 +1,262 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.Zeiterfassung"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:l="sap.ui.layout"
+	xmlns="sap.m">
+	<!--
+		Zeiterfassung – KAN-76, Entwurf portal/06-zeiterfassung.
+		Gebuchte Zeiten der Woche, Zeitkorrekturen beantragen (gehen an die Führungskraft → Genehmigungen),
+		Monatsauswertung als PDF.
+
+		Berechtigungen (docs/05-rollen-berechtigungskonzept.md):
+		- Seite öffnen: "zeiten" (ESS, MSS, HR) – prüft der Route Guard
+		- Korrektur beantragen / zurückziehen: "zeiten.bearbeiten" UND nur für eigene Zeiten (view>/canEdit)
+		- Personenauswahl: "zeiten.alle" (HR) – fremde Zeiten nur lesen und exportieren
+		Bewusst nicht aus dem Entwurf übernommen: "Antrag bearbeiten" (stattdessen zurückziehen und neu stellen).
+	-->
+	<Page id="page" showHeader="false" class="hrPage">
+		<VBox class="hrPageContent">
+			<FlexBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="hrHeaderRow">
+				<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+				<Button
+					id="newCorrectionButton"
+					text="{i18n>zeitKorrekturButton}"
+					icon="sap-icon://add"
+					type="Emphasized"
+					visible="{view>/canEdit}"
+					enabled="{= !${view>/busy} }"
+					press=".onKorrekturNeu" />
+			</FlexBox>
+
+			<!-- Nur Personalabteilung: Zeiten einer anderen Person ansehen (nur lesen) -->
+			<FlexBox id="employeeSelectBar" visible="{access>/zeiten.alle}" alignItems="Center" wrap="Wrap" class="hrToolbarRow">
+				<Label id="employeeSelectLabel" text="{i18n>zeitSelectEmployee}" labelFor="employeeSelect" class="hrToolbarLabel" />
+				<Select
+					id="employeeSelect"
+					width="22rem"
+					items="{path: 'view>/employees', templateShareable: false}"
+					selectedKey="{view>/selectedPernr}"
+					change=".onEmployeeChange"
+					ariaLabelledBy="employeeSelectLabel">
+					<core:Item key="{view>Pernr}" text="{view>Name} ({view>Pernr})" />
+				</Select>
+			</FlexBox>
+
+			<MessageStrip
+				id="otherPersonInfo"
+				type="Warning"
+				showIcon="true"
+				visible="{= !${view>/isOwn} }"
+				text="{i18n>zeitOtherPersonInfo}"
+				class="sapUiSmallMarginBottom" />
+
+			<MessageStrip id="loadError" type="Error" showIcon="true" visible="{= !!${view>/error} }" text="{view>/error}" />
+
+			<!-- Kennzahlen -->
+			<FlexBox id="kpiRow" wrap="Wrap" class="hrKpiRow" visible="{= !${view>/error} }">
+				<VBox class="hrCard hrKpi">
+					<Label text="{zeit>/kpi/istLabel}" />
+					<HBox alignItems="Baseline" class="hrKpiLine">
+						<Text id="kpiIst" text="{zeit>/kpi/ist}" class="hrKpiValue hrMono" />
+						<Text text="{zeit>/kpi/sollText}" class="hrTextSecondary" />
+					</HBox>
+				</VBox>
+				<VBox class="hrCard hrKpi">
+					<Label text="{zeit>/kpi/saldoLabel}" />
+					<HBox alignItems="Baseline" class="hrKpiLine">
+						<ObjectStatus id="kpiSaldo" text="{zeit>/kpi/saldo}" state="{zeit>/kpi/saldoState}" class="hrKpiStatus" />
+						<Text text="{i18n>zeitStunden}" class="hrTextSecondary" />
+					</HBox>
+				</VBox>
+				<VBox class="hrCard hrKpi">
+					<Label text="{i18n>zeitKpiGleitzeit}" />
+					<HBox alignItems="Baseline" class="hrKpiLine">
+						<ObjectStatus id="kpiGleitzeit" text="{zeit>/kpi/gleitzeit}" state="{zeit>/kpi/gleitzeitState}" class="hrKpiStatus" />
+						<Text text="{zeit>/kpi/gleitzeitStand}" class="hrTextSecondary" />
+					</HBox>
+				</VBox>
+				<VBox class="hrCard hrKpi">
+					<Label text="{i18n>zeitKpiOffen}" />
+					<HBox alignItems="Baseline" class="hrKpiLine">
+						<Text id="kpiOffen" text="{zeit>/kpi/offen}" class="hrKpiValue hrMono" />
+						<Text text="{i18n>zeitKpiOffenText}" class="hrTextSecondary" />
+					</HBox>
+				</VBox>
+			</FlexBox>
+
+			<!-- Woche -->
+			<VBox class="hrCard hrTableCard" visible="{= !${view>/error} }">
+				<FlexBox alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap" class="hrCardToolbar">
+					<HBox alignItems="Center" class="hrWeekNav">
+						<Button id="prevWeek" icon="sap-icon://navigation-left-arrow" tooltip="{i18n>zeitWocheZurueck}" press=".onPrevWeek" />
+						<Title id="weekTitle" text="{zeit>/wocheTitel}" level="H2" class="hrWeekTitle" />
+						<Button id="nextWeek" icon="sap-icon://navigation-right-arrow" tooltip="{i18n>zeitWocheVor}" press=".onNextWeek" />
+						<Button id="currentWeek" text="{i18n>zeitHeute}" type="Transparent" press=".onCurrentWeek" visible="{= !${zeit>/istAktuelleWoche} }" />
+					</HBox>
+					<Text text="{i18n>zeitQuelle}" class="hrHint" />
+				</FlexBox>
+				<Table
+					id="weekTable"
+					items="{path: 'zeit>/tage', templateShareable: false}"
+					busy="{view>/busy}"
+					busyIndicatorDelay="0"
+					noDataText="{i18n>zeitNoData}"
+					popinLayout="GridSmall">
+					<columns>
+						<Column>
+							<Text text="{i18n>zeitColTag}" />
+							<footer><Text text="{i18n>zeitSumme}" class="hrStepTitle" /></footer>
+						</Column>
+						<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>zeitColKommen}" /></Column>
+						<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>zeitColGehen}" /></Column>
+						<Column minScreenWidth="Tablet" demandPopin="true">
+							<Text text="{i18n>zeitColPause}" />
+							<footer><Text text="{zeit>/summe/pause}" class="hrMono" /></footer>
+						</Column>
+						<Column>
+							<Text text="{i18n>zeitColIst}" />
+							<footer><Text id="sumIst" text="{zeit>/summe/ist}" class="hrMono hrStepTitle" /></footer>
+						</Column>
+						<Column>
+							<Text text="{i18n>zeitColSaldo}" />
+							<footer><ObjectStatus id="sumSaldo" text="{zeit>/summe/saldo}" state="{zeit>/summe/saldoState}" class="hrMono" /></footer>
+						</Column>
+						<Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>zeitColHinweis}" /></Column>
+						<Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="" /></Column>
+					</columns>
+					<items>
+						<ColumnListItem highlight="{= ${zeit>offen} ? 'Information' : 'None' }">
+							<Text text="{zeit>tagText}" class="hrStepTitle" />
+							<Text text="{zeit>kommen}" class="hrMono" />
+							<Text text="{zeit>gehen}" class="hrMono" />
+							<Text text="{zeit>pause}" class="hrMono" />
+							<Text text="{zeit>ist}" class="hrMono hrStepTitle" />
+							<ObjectStatus text="{zeit>saldo}" state="{zeit>saldoState}" class="hrMono" />
+							<HBox>
+								<Link
+									text="{i18n>zeitInPruefung}"
+									visible="{zeit>offen}"
+									press=".onOffenPress" />
+								<Text text="{zeit>hinweis}" visible="{= !${zeit>offen} }" class="hrTextSecondary" />
+							</HBox>
+							<Button
+								text="{i18n>zeitKorrigieren}"
+								type="Transparent"
+								tooltip="{zeit>tooltip}"
+								visible="{= ${zeit>korrigierbar} &amp;&amp; ${view>/canEdit} }"
+								press=".onKorrigieren" />
+						</ColumnListItem>
+					</items>
+				</Table>
+			</VBox>
+
+			<l:Grid id="lowerGrid" defaultSpan="XL7 L7 M12 S12" hSpacing="0" vSpacing="0" containerQuery="true" class="hrGrid" visible="{= !${view>/error} }">
+
+				<!-- Arbeitszeitänderungen: Liste und Details -->
+				<VBox id="correctionCard" class="hrCard">
+					<layoutData>
+						<l:GridData span="XL7 L7 M12 S12" />
+					</layoutData>
+					<Title text="{i18n>zeitKorrekturenTitle}" level="H2" class="hrCardTitle" />
+					<List
+						id="correctionList"
+						mode="SingleSelectMaster"
+						items="{path: 'zeit>/korrekturen', templateShareable: false}"
+						selectionChange=".onKorrekturSelect"
+						noDataText="{i18n>zeitKorrekturenEmpty}"
+						growing="true"
+						growingThreshold="5"
+						class="hrCompactList">
+						<StandardListItem
+							title="{zeit>titel}"
+							description="{zeit>vonBis}"
+							info="{zeit>statusKurz}"
+							infoState="{path: 'zeit>Status', formatter: '.formatter.statusState'}"
+							icon="{path: 'zeit>Status', formatter: '.formatter.statusIcon'}" />
+					</List>
+
+					<VBox id="correctionDetails" visible="{= !!${sel>/AntragId} }" class="hrCorrectionDetails">
+						<FlexBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+							<VBox>
+								<Title id="correctionTitle" text="{i18n>zeitDialogTitle}" level="H3" class="hrStepTitle" />
+								<Text text="{sel>/untertitel}" class="hrHint" />
+							</VBox>
+							<ObjectStatus
+								id="correctionStatus"
+								text="{sel>/statusText}"
+								state="{path: 'sel>/Status', formatter: '.formatter.statusState'}"
+								icon="{path: 'sel>/Status', formatter: '.formatter.statusIcon'}"
+								inverted="true" />
+						</FlexBox>
+						<Table id="compareTable" items="{path: 'sel>/vergleich', templateShareable: false}" class="hrCompare sapUiSmallMarginTop">
+							<columns>
+								<Column><Text text="{i18n>zeitVglBuchung}" /></Column>
+								<Column><Text text="{i18n>zeitVglBisher}" /></Column>
+								<Column><Text text="{i18n>zeitVglNeu}" /></Column>
+							</columns>
+							<items>
+								<!-- data-geaendert="true" markiert geänderte Zeilen (Stil in css/style.css: bisher durchgestrichen, neu hervorgehoben) -->
+								<ColumnListItem>
+									<customData>
+										<core:CustomData key="geaendert" value="{= String(${sel>geaendert}) }" writeToDom="true" />
+									</customData>
+									<Text text="{sel>label}" />
+									<Text text="{sel>alt}" class="hrMono hrAlt" />
+									<Text text="{sel>neu}" class="hrMono hrNeu" />
+								</ColumnListItem>
+							</items>
+						</Table>
+						<Label text="{i18n>zeitBegruendung}" class="sapUiSmallMarginTop" />
+						<Text id="correctionReason" text="{sel>/Bemerkung}" class="hrInfoBox" />
+						<VBox visible="{= !!${sel>/Begruendung} }" class="sapUiSmallMarginTop">
+							<Label text="{i18n>zeitKommentarFk}" />
+							<Text text="{sel>/Begruendung}" class="hrInfoBox" />
+						</VBox>
+						<HBox class="hrButtonRow">
+							<Button
+								id="withdrawButton"
+								text="{i18n>zeitZurueckziehen}"
+								icon="sap-icon://undo"
+								visible="{= ${sel>/Status} === 'B' &amp;&amp; ${view>/canEdit} }"
+								enabled="{= !${view>/busy} }"
+								press=".onZurueckziehen" />
+						</HBox>
+					</VBox>
+				</VBox>
+
+				<!-- PDF-Export -->
+				<VBox id="exportCard" class="hrCard">
+					<layoutData>
+						<l:GridData span="XL5 L5 M12 S12" />
+					</layoutData>
+					<Title text="{i18n>zeitExportTitle}" level="H2" class="hrCardTitle" />
+					<Text text="{i18n>zeitExportSub}" class="hrHint" />
+					<Label text="{i18n>zeitExportZeitraum}" labelFor="exportMonth" class="hrFieldLabel" />
+					<Select
+						id="exportMonth"
+						width="100%"
+						items="{path: 'view>/monate', templateShareable: false}"
+						selectedKey="{view>/export/monat}">
+						<core:Item key="{view>key}" text="{view>text}" />
+					</Select>
+					<Label text="{i18n>zeitExportInhalt}" class="hrFieldLabel" />
+					<VBox>
+						<CheckBox id="exportTage" text="{i18n>zeitExportTage}" selected="{view>/export/tage}" />
+						<CheckBox id="exportSalden" text="{i18n>zeitExportSalden}" selected="{view>/export/salden}" />
+						<CheckBox id="exportAbwesenheiten" text="{i18n>zeitExportAbwesenheiten}" selected="{view>/export/abwesenheiten}" />
+					</VBox>
+					<MessageStrip id="exportError" type="Error" showIcon="true" visible="{= !!${view>/export/error} }" text="{view>/export/error}" class="sapUiSmallMarginTop" />
+					<Button
+						id="exportButton"
+						text="{i18n>zeitExportButton}"
+						icon="sap-icon://pdf-attachment"
+						width="100%"
+						enabled="{= !${view>/export/busy} }"
+						press=".onExport"
+						class="sapUiSmallMarginTop" />
+				</VBox>
+			</l:Grid>
+		</VBox>
+	</Page>
+</mvc:View>

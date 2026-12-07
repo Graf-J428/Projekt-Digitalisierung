@@ -6,7 +6,9 @@ sap.ui.define([
 	"de/hsrm/hrportal/test/unit/model/Abwesenheit",
 	"de/hsrm/hrportal/test/unit/model/Genehmigung",
 	"de/hsrm/hrportal/test/unit/model/Urlaubsplan",
-	"de/hsrm/hrportal/test/unit/model/Verzeichnis"
+	"de/hsrm/hrportal/test/unit/model/Verzeichnis",
+	"de/hsrm/hrportal/test/unit/model/Zeit",
+	"de/hsrm/hrportal/test/unit/model/Zeitauswertung"
 ], function () {
 	"use strict";
 });

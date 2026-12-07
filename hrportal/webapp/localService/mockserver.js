@@ -15,7 +15,7 @@ sap.ui.define([
 	"use strict";
 
 	var oMockServer = null;
-	var mGebucht = {}; // AntragIds, deren Urlaub schon im Kontingent abgezogen ist
+	var mGebucht = {}; // AntragIds, die schon gebucht sind (Urlaub im Kontingent, Zeitkorrektur in der Buchung)
 
 	/**
 	 * Zieht genehmigten Urlaub einmalig vom Kontingent des Jahres ab.
@@ -50,6 +50,67 @@ sap.ui.define([
 			oServer.setEntitySetData("KontingentSet", aKontingente);
 		}
 	}
+
+	function toMs(v) {
+		var a = /\((-?\d+)\)/.exec(String(v));
+		return a ? parseInt(a[1], 10) : new Date(v).getTime();
+	}
+
+	function toMin(s) {
+		var a = /^(\d{1,2}):(\d{2})$/.exec(s || "");
+		return a ? +a[1] * 60 + +a[2] : null;
+	}
+
+	function istMin(sKommen, sGehen, iPause) {
+		var k = toMin(sKommen), g = toMin(sGehen);
+		return k === null || g === null ? 0 : g - k - (iPause || 0);
+	}
+
+	/**
+	 * Übernimmt genehmigte Zeitkorrekturen einmalig in die Zeitbuchung und das Gleitzeitkonto
+	 * (im echten System ändert das Backend die Zeitereignisse in IT2011, die Zeitauswertung rechnet den Saldo).
+	 * @param {sap.ui.core.util.MockServer} oServer Mockserver
+	 * @param {boolean} bNurMerken true = nur vormerken (Startdaten sind schon verrechnet)
+	 */
+	function bookApprovedCorrections(oServer, bNurMerken) {
+		var aKorrekturen = oServer.getEntitySetData("ZeitkorrekturSet") || [];
+		var aBuchungen = oServer.getEntitySetData("ZeitbuchungSet") || [];
+		var aKonten = oServer.getEntitySetData("ZeitkontoSet") || [];
+		var bGeaendert = false;
+		aKorrekturen.forEach(function (oKorr) {
+			if (oKorr.Status !== "G" || mGebucht[oKorr.AntragId]) {
+				return;
+			}
+			mGebucht[oKorr.AntragId] = true;
+			if (bNurMerken) {
+				return;
+			}
+			var iTag = toMs(oKorr.Datum);
+			var oBuchung = aBuchungen.find(function (o) {
+				return o.Pernr === oKorr.Pernr && toMs(o.Datum) === iTag;
+			});
+			if (!oBuchung) {
+				oBuchung = { Pernr: oKorr.Pernr, Datum: oKorr.Datum, SollMin: 480, Hinweis: "" };
+				aBuchungen.push(oBuchung);
+			}
+			oBuchung.Kommen = oKorr.KommenNeu;
+			oBuchung.Gehen = oKorr.GehenNeu;
+			oBuchung.PauseMin = oKorr.PauseNeuMin;
+			var oKonto = aKonten.find(function (o) {
+				return o.Pernr === oKorr.Pernr;
+			});
+			if (oKonto) {
+				oKonto.GleitzeitMin += istMin(oKorr.KommenNeu, oKorr.GehenNeu, oKorr.PauseNeuMin) -
+					istMin(oKorr.KommenAlt, oKorr.GehenAlt, oKorr.PauseAltMin);
+			}
+			bGeaendert = true;
+		});
+		if (bGeaendert) {
+			oServer.setEntitySetData("ZeitbuchungSet", aBuchungen);
+			oServer.setEntitySetData("ZeitkontoSet", aKonten);
+		}
+	}
+
 	var _sAppPath = "de/hsrm/hrportal/";
 	var _sJsonFilesPath = _sAppPath + "localService/mainService/data";
 
@@ -97,6 +158,16 @@ sap.ui.define([
 					oMockServer.attachAfter(sMethod, function () { fnBuchen(false); }, "AntragSet");
 				});
 				oMockServer.attachBefore(MockServer.HTTPMETHOD.GET, function () { fnBuchen(false); }, "KontingentSet");
+
+				// Genehmigte Zeitkorrekturen ändern Buchung und Gleitzeitkonto (KAN-76)
+				var fnKorrekturen = bookApprovedCorrections.bind(null, oMockServer);
+				fnKorrekturen(true); // genehmigte Korrekturen in den Testdaten sind schon gebucht
+				[MockServer.HTTPMETHOD.MERGE, MockServer.HTTPMETHOD.PUT, MockServer.HTTPMETHOD.PATCH].forEach(function (sMethod) {
+					oMockServer.attachAfter(sMethod, function () { fnKorrekturen(false); }, "ZeitkorrekturSet");
+				});
+				["ZeitbuchungSet", "ZeitkontoSet"].forEach(function (sSet) {
+					oMockServer.attachBefore(MockServer.HTTPMETHOD.GET, function () { fnKorrekturen(false); }, sSet);
+				});
 
 				oMockServer.start();
 				// Hinweis in der Browser-Konsole, damit niemand Testdaten für SAP-Daten hält

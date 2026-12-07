@@ -1,0 +1,94 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core">
+	<!--
+		Dialog "Zeitkorrektur beantragen" (Zeiterfassung, KAN-76). Modell "form", geladen per loadFragment.
+		Wird nur angeboten mit "zeiten.bearbeiten" und nur für die eigenen Zeiten.
+	-->
+	<Dialog
+		id="correctionDialog"
+		title="{i18n>zeitDialogTitle}"
+		contentWidth="28rem"
+		class="hrDialog"
+		afterClose=".onDialogAfterClose">
+		<VBox class="hrDialogContent">
+			<Label text="{i18n>zeitDialogDatum}" labelFor="dlgDatum" required="true" class="hrFieldLabel" />
+			<DatePicker
+				id="dlgDatum"
+				dateValue="{form>/datum}"
+				maxDate="{form>/maxDatum}"
+				displayFormat="EEEE, dd.MM.yyyy"
+				valueState="{form>/datumState}"
+				valueStateText="{form>/datumStateText}"
+				change=".onDialogDateChange"
+				width="100%" />
+
+			<Label text="{i18n>zeitDialogBisher}" class="hrFieldLabel" />
+			<Text id="dlgBisher" text="{form>/bisherText}" class="hrMono" />
+
+			<HBox class="hrFormRow">
+				<VBox class="hrFormField">
+					<Label text="{i18n>zeitDialogKommen}" labelFor="dlgKommen" required="true" />
+					<TimePicker
+						id="dlgKommen"
+						value="{form>/kommen}"
+						valueFormat="HH:mm"
+						displayFormat="HH:mm"
+						minutesStep="1"
+						valueState="{form>/kommenState}"
+						valueStateText="{form>/kommenStateText}"
+						change=".onDialogChange"
+						width="100%" />
+				</VBox>
+				<VBox class="hrFormField">
+					<Label text="{i18n>zeitDialogGehen}" labelFor="dlgGehen" required="true" />
+					<TimePicker
+						id="dlgGehen"
+						value="{form>/gehen}"
+						valueFormat="HH:mm"
+						displayFormat="HH:mm"
+						minutesStep="1"
+						valueState="{form>/gehenState}"
+						valueStateText="{form>/gehenStateText}"
+						change=".onDialogChange"
+						width="100%" />
+				</VBox>
+				<VBox class="hrFormField">
+					<Label text="{i18n>zeitDialogPause}" labelFor="dlgPause" required="true" />
+					<StepInput
+						id="dlgPause"
+						value="{form>/pauseMin}"
+						min="0"
+						max="240"
+						step="15"
+						valueState="{form>/pauseState}"
+						valueStateText="{form>/pauseStateText}"
+						change=".onDialogChange"
+						width="100%" />
+				</VBox>
+			</HBox>
+			<Text id="dlgIstNeu" text="{form>/istNeuText}" class="hrHint" />
+
+			<Label text="{i18n>zeitDialogBemerkung}" labelFor="dlgBemerkung" required="true" class="hrFieldLabel" />
+			<TextArea
+				id="dlgBemerkung"
+				value="{form>/bemerkung}"
+				placeholder="{i18n>zeitDialogBemerkungPlaceholder}"
+				rows="3"
+				maxLength="255"
+				width="100%"
+				valueState="{form>/bemerkungState}"
+				valueStateText="{form>/bemerkungStateText}"
+				liveChange=".onDialogChange" />
+
+			<Text text="{form>/genehmigerText}" visible="{= !!${form>/genehmigerText} }" class="hrHint sapUiSmallMarginTop" />
+			<MessageStrip id="dlgError" type="Error" showIcon="true" visible="{= !!${form>/error} }" text="{form>/error}" class="sapUiSmallMarginTop" />
+		</VBox>
+		<beginButton>
+			<Button id="dlgSend" text="{i18n>zeitDialogSenden}" type="Emphasized" enabled="{= !${form>/busy} }" press=".onDialogSend" />
+		</beginButton>
+		<endButton>
+			<Button id="dlgCancel" text="{i18n>zeitDialogAbbrechen}" press=".onDialogCancel" />
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -13,9 +13,10 @@ sap.ui.define([
 	"de/hsrm/hrportal/model/Abwesenheit",
 	"de/hsrm/hrportal/model/Genehmigung",
 	"de/hsrm/hrportal/model/GenehmigungService",
-	"de/hsrm/hrportal/model/AbwesenheitService"
+	"de/hsrm/hrportal/model/AbwesenheitService",
+	"de/hsrm/hrportal/model/Zeit"
 ], function (Controller, JSONModel, Filter, FilterOperator, DateFormat, MessageToast,
-	formatter, Abwesenheit, Genehmigung, GenehmigungService, AbwesenheitService) {
+	formatter, Abwesenheit, Genehmigung, GenehmigungService, AbwesenheitService, Zeit) {
 	"use strict";
 
 	var oDateTimeFormat = DateFormat.getDateTimeInstance({ pattern: "dd.MM.yyyy, HH:mm" });
@@ -93,7 +94,7 @@ sap.ui.define([
 				mCount[o.Art] = (mCount[o.Art] || 0) + 1;
 			});
 			var aFilters = [{ key: "", text: this._text("genFilterAlle", [aOffene.length]) }];
-			Abwesenheit.ARTEN.forEach(function (sArt) {
+			Abwesenheit.ARTEN.concat([Zeit.ART]).forEach(function (sArt) {
 				if (mCount[sArt]) {
 					aFilters.push({ key: sArt, text: this._text("genFilterArt", [this._text("abwArt" + sArt), mCount[sArt]]) });
 				}
@@ -149,7 +150,11 @@ sap.ui.define([
 			oSel.setData(Object.assign({}, oAntrag, {
 				title: this._text("genDetailTitle", [this._text("abwArt" + oAntrag.Art), oAntrag.Ename || oAntrag.Pernr]),
 				eingereicht: oAntrag.EingereichtAm ? this._text("genEingereichtAm", [oDateTimeFormat.format(oAntrag.EingereichtAm)]) : "",
-				tageText: formatter.days(oAntrag.Tage) + (oAntrag.HalberTag ? " (" + this._text("genHalberTag") + ")" : ""),
+				tageText: oAntrag.Tage === null ? "" : formatter.days(oAntrag.Tage) + (oAntrag.HalberTag ? " (" + this._text("genHalberTag") + ")" : ""),
+				// Zeitkorrektur: Gegenüberstellung bisher/neu (KAN-76)
+				vergleich: oAntrag.Korrektur ? Zeit.vergleich(oAntrag.Korrektur).map(function (z) {
+					return Object.assign(z, { label: this._text("zeitFeld" + z.feld) });
+				}, this) : [],
 				restDanach: "…",
 				kommentar: "",
 				kommentarState: "None",
@@ -214,7 +219,7 @@ sap.ui.define([
 			var oView = this._model("view");
 			oView.setProperty("/busy", true);
 			var sName = oAntrag.Ename || oAntrag.Pernr;
-			GenehmigungService.entscheiden(oComponent.getModel(), oAntrag.AntragId, bGenehmigen, oAntrag.kommentar).then(function () {
+			GenehmigungService.entscheiden(oComponent.getModel(), oAntrag.AntragId, bGenehmigen, oAntrag.kommentar, oAntrag.Art).then(function () {
 				MessageToast.show(this._text(bGenehmigen ? "genApproved" : "genRejected", [sName]));
 				return this._load();
 			}.bind(this), function () {
