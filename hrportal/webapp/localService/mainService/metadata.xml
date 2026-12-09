@@ -167,6 +167,46 @@
 				<Property Name="EntschiedenAm" Type="Edm.DateTime" Precision="0" sap:label="Entschieden am" />
 				<Property Name="Begruendung" Type="Edm.String" MaxLength="255" sap:label="Kommentar Führungskraft" />
 			</EntityType>
+			<!-- Leistungsbeurteilung (KAN-108): eine je Person und Jahr. Ablauf Status Z → S → G → A.
+			     Selbsteinschätzung und Rückblick liefert das Backend fremden Personen erst nach der Abgabe. -->
+			<EntityType Name="Beurteilung" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="BeurteilungId" />
+				</Key>
+				<Property Name="BeurteilungId" Type="Edm.String" Nullable="false" MaxLength="32" sap:label="Beurteilung" />
+				<Property Name="Pernr" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Personalnummer" />
+				<Property Name="Ename" Type="Edm.String" MaxLength="40" sap:label="Name" />
+				<Property Name="Jahr" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Beurteilungsjahr" />
+				<Property Name="Status" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Schritt" />
+				<Property Name="ZieleAm" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Zielvereinbarung abgeschlossen" />
+				<Property Name="FaelligAm" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Selbsteinschätzung fällig" />
+				<Property Name="Abgegeben" Type="Edm.Boolean" Nullable="false" sap:label="Selbsteinschätzung abgegeben" />
+				<Property Name="AbgegebenAm" Type="Edm.DateTime" Precision="0" sap:label="Abgegeben am" />
+				<Property Name="Rueckblick" Type="Edm.String" MaxLength="2000" sap:label="Rückblick" />
+				<Property Name="Fuehrungskraft" Type="Edm.String" MaxLength="80" sap:label="Führungskraft" />
+				<Property Name="FuehrungskraftPernr" Type="Edm.String" MaxLength="8" sap:label="Personalnummer Führungskraft" />
+				<Property Name="FuehrungskraftPlstx" Type="Edm.String" MaxLength="40" sap:label="Planstelle Führungskraft" />
+				<Property Name="GespraechAm" Type="Edm.DateTime" Precision="0" sap:label="Beurteilungsgespräch" />
+				<Property Name="GespraechOrt" Type="Edm.String" MaxLength="40" sap:label="Ort des Gesprächs" />
+				<Property Name="AbgeschlossenAm" Type="Edm.DateTime" Precision="0" sap:display-format="Date" sap:label="Abgeschlossen am" />
+			</EntityType>
+			<!-- Ziel (Typ Z) oder Kompetenz (Typ K) einer Beurteilung. Einschaetzung = Selbsteinschätzung 0–4
+			     (0 nicht bewertet), Ergebnis = im Gespräch vereinbarte Bewertung 0–4. -->
+			<EntityType Name="BeurteilungPunkt" sap:content-version="1">
+				<Key>
+					<PropertyRef Name="PunktId" />
+				</Key>
+				<Property Name="PunktId" Type="Edm.String" Nullable="false" MaxLength="32" sap:label="Punkt" />
+				<Property Name="BeurteilungId" Type="Edm.String" Nullable="false" MaxLength="32" sap:label="Beurteilung" />
+				<Property Name="PunktNr" Type="Edm.Int32" Nullable="false" sap:label="Reihenfolge" />
+				<Property Name="Typ" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Ziel oder Kompetenz" />
+				<Property Name="Titel" Type="Edm.String" MaxLength="120" sap:label="Titel" />
+				<Property Name="Beschreibung" Type="Edm.String" MaxLength="255" sap:label="Beschreibung" />
+				<Property Name="GewichtProz" Type="Edm.Int32" sap:label="Gewichtung in Prozent" />
+				<Property Name="FortschrittProz" Type="Edm.Int32" sap:label="Fortschritt in Prozent" />
+				<Property Name="Einschaetzung" Type="Edm.Int32" Nullable="false" sap:label="Selbsteinschätzung" />
+				<Property Name="Ergebnis" Type="Edm.Int32" Nullable="false" sap:label="Ergebnis Gespräch" />
+			</EntityType>
 			<EntityContainer Name="ZHR_PORTAL_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
 				<EntitySet Name="UserInfoSet" EntityType="ZHR_PORTAL_SRV.UserInfo" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1" />
 				<EntitySet Name="StammdatenSet" EntityType="ZHR_PORTAL_SRV.Stammdaten" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
@@ -176,6 +216,8 @@
 				<EntitySet Name="ZeitkontoSet" EntityType="ZHR_PORTAL_SRV.Zeitkonto" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
 				<EntitySet Name="ZeitkorrekturSet" EntityType="ZHR_PORTAL_SRV.Zeitkorrektur" sap:creatable="true" sap:updatable="true" sap:deletable="false" sap:content-version="1" />
 				<EntitySet Name="KontingentSet" EntityType="ZHR_PORTAL_SRV.Kontingent" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1" />
+				<EntitySet Name="BeurteilungSet" EntityType="ZHR_PORTAL_SRV.Beurteilung" sap:creatable="false" sap:updatable="true" sap:deletable="false" sap:content-version="1" />
+				<EntitySet Name="BeurteilungPunktSet" EntityType="ZHR_PORTAL_SRV.BeurteilungPunkt" sap:creatable="false" sap:updatable="true" sap:deletable="false" sap:content-version="1" />
 			</EntityContainer>
 		</Schema>
 	</edmx:DataServices>

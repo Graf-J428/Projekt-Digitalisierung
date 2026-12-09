@@ -207,6 +207,54 @@ Genehmigungen wie bei `Antrag`: `ZeitkorrekturSet?$filter=Status eq 'B' and Gene
 **PDF-Export:** erzeugt das Frontend selbst (`model/Pdf.js`, `model/Zeitauswertung.js`) aus `ZeitbuchungSet`,
 `ZeitkontoSet` und genehmigten `AntragSet`-Einträgen – kein eigener Aufruf nötig.
 
+## Leistungsbeurteilung – Entitäten `Beurteilung`, `BeurteilungPunkt` (KAN-108)
+
+Lesen: ESS die **eigenen**, MSS zusätzlich die der **direkt Unterstellten**, HR alle (nur lesen).
+**Datenschutz:** `BeurteilungPunkt.Einschaetzung` und `Beurteilung.Rueckblick` gibt das Backend anderen Personen erst
+nach der Abgabe (`Abgegeben = true`) heraus – vorher leer bzw. 0. Das gilt auch für HR (ein Entwurf gehört nur der
+Person selbst). Das Frontend blendet zusätzlich aus (`model/Leistung.js`), ersetzt die Prüfung aber nicht.
+
+Aufrufe: `BeurteilungSet?$filter=Pernr eq '00001116'&$orderby=Jahr desc` (eine Person),
+`BeurteilungSet?$filter=FuehrungskraftPernr eq '<eigene Pernr>'&$select=Pernr,Ename` (Personenauswahl der Führungskraft;
+HR ohne Filter), `BeurteilungPunktSet?$filter=BeurteilungId eq '…'&$orderby=PunktNr`.
+Speichern: `MERGE BeurteilungPunktSet('<PunktId>') { "Einschaetzung": 0–4 }` je Punkt, danach
+`MERGE BeurteilungSet('<BeurteilungId>') { "Rueckblick": "…" }` (Entwurf) bzw. zusätzlich
+`{ "Abgegeben": true, "AbgegebenAm": …, "Status": "G" }` (Abgabe).
+
+### `Beurteilung` – eine je Person und Jahr
+
+| Eigenschaft | Typ | Bedeutung |
+|---|---|---|
+| `BeurteilungId` (Schlüssel) | String(32) | z. B. `LB2026-00001116` |
+| `Pernr`, `Ename` | String(8), String(40) | beurteilte Person |
+| `Jahr` | String(4) | Beurteilungsjahr |
+| `Status` | String(1) | `Z` Zielvereinbarung · `S` Selbsteinschätzung · `G` Gespräch · `A` abgeschlossen |
+| `ZieleAm` | DateTime (Datum) | Zielvereinbarung abgeschlossen am |
+| `FaelligAm` | DateTime (Datum) | Selbsteinschätzung fällig bis |
+| `Abgegeben`, `AbgegebenAm` | Boolean, DateTime | Selbsteinschätzung abgegeben (danach nicht mehr änderbar) |
+| `Rueckblick` | String(2000) | Freitext-Rückblick der Person |
+| `Fuehrungskraft`, `FuehrungskraftPernr`, `FuehrungskraftPlstx` | String(80), String(8), String(40) | beurteilende Führungskraft |
+| `GespraechAm`, `GespraechOrt` | DateTime, String(40) | Termin und Ort des Beurteilungsgesprächs (leer = noch offen) |
+| `AbgeschlossenAm` | DateTime (Datum) | beidseitig bestätigt am |
+
+### `BeurteilungPunkt` – Ziel oder Kompetenz
+
+| Eigenschaft | Typ | Bedeutung |
+|---|---|---|
+| `PunktId` (Schlüssel) | String(32) | z. B. `LB2026-00001116-01` |
+| `BeurteilungId`, `PunktNr` | String(32), Int32 | Zugehörigkeit und Reihenfolge |
+| `Typ` | String(1) | `Z` Ziel · `K` Kompetenz |
+| `Titel`, `Beschreibung` | String(120), String(255) | Ziel bzw. Kompetenz mit Erklärung |
+| `GewichtProz`, `FortschrittProz` | Int32, Int32 | nur Ziele: Gewichtung (Summe 100) und Fortschritt in % |
+| `Einschaetzung` | Int32 | Selbsteinschätzung: 0 nicht bewertet · 1 nicht erfüllt · 2 teilweise erfüllt · 3 erfüllt · 4 übertroffen |
+| `Ergebnis` | Int32 | im Gespräch vereinbarte Bewertung (gleiche Skala), nur in abgeschlossenen Beurteilungen; nur im PDF |
+
+**Prüfungen im Backend:** Schreiben nur die **eigene** Beurteilung im Status `S` und nur vor der Abgabe; Abgabe nur,
+wenn alle Punkte bewertet sind und ein Rückblick da ist; Titel, Gewichtung, Fortschritt und `Ergebnis` sind für die
+Person nicht änderbar. Frühere Beurteilungen als PDF erzeugt das Frontend (`model/Beurteilungsbericht.js`).
+**Offen:** Welche SAP-Komponente liefert Zielvereinbarung und Beurteilung (z. B. Objective Setting and Appraisals,
+HRHAP-Tabellen) – oder eine Z-Tabelle?
+
 ## Offene Fragen an das Backend
 
 1. Echter Servicename und SAP-System (Host, Port, Mandant) für `hrportal/ui5.yaml` (KAN-98)?

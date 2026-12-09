@@ -1,0 +1,226 @@
+<mvc:View
+	controllerName="de.hsrm.hrportal.controller.Leistungsbeurteilungen"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:l="sap.ui.layout"
+	xmlns="sap.m">
+	<!--
+		Leistungsbeurteilungen – KAN-108, Entwurf portal/10-leistungsbeurteilungen.
+		Ablauf, Ziele und Kompetenzen mit vierstufiger Selbsteinschätzung, Rückblick, Gesprächstermin, frühere Beurteilungen als PDF.
+
+		Berechtigungen (docs/05-rollen-berechtigungskonzept.md):
+		- Seite öffnen: "leistung" (ESS, MSS, HR) – prüft der Route Guard
+		- Selbsteinschätzung bearbeiten/abgeben: "leistung.bearbeiten" UND nur die eigene, nur vor der Abgabe (view>/canEdit)
+		- Personenauswahl: "leistung.team" (MSS, direkt Unterstellte) bzw. "leistung.alle" (HR, alle) – nur lesen;
+		  fremde Selbsteinschätzung und Rückblick erst nach der Abgabe (lb>/verborgen, model/Leistung.js)
+		Bewusst nicht aus dem Entwurf übernommen: "Termin vorschlagen" (nicht im Ticket; Termin legt die Führungskraft fest).
+	-->
+	<Page id="page" showHeader="false" class="hrPage">
+		<VBox class="hrPageContent">
+			<core:Fragment fragmentName="de.hsrm.hrportal.view.fragments.PageHeader" type="XML" />
+			<HBox id="visibilityHint" alignItems="Center" class="hrLbVisibility">
+				<core:Icon src="sap-icon://locked" class="hrLbVisibilityIcon" decorative="true" />
+				<Text text="{= ${view>/isOwn} ? ${i18n>lbSichtbar} : ${i18n>lbSichtbarFremd} }" class="hrHint" />
+			</HBox>
+
+			<!-- Führungskraft (Team) und Personalabteilung (alle): Beurteilung einer anderen Person ansehen (nur lesen) -->
+			<FlexBox
+				id="personSelectBar"
+				visible="{= ${access>/leistung.team} || ${access>/leistung.alle} }"
+				alignItems="Center"
+				wrap="Wrap"
+				class="hrToolbarRow">
+				<Label id="personSelectLabel" text="{i18n>lbPersonWaehlen}" labelFor="personSelect" class="hrToolbarLabel" />
+				<Select
+					id="personSelect"
+					width="22rem"
+					items="{path: 'view>/personen', templateShareable: false}"
+					selectedKey="{view>/selectedPernr}"
+					change=".onPersonChange"
+					ariaLabelledBy="personSelectLabel">
+					<core:Item key="{view>Pernr}" text="{view>Name}" />
+				</Select>
+			</FlexBox>
+
+			<MessageStrip id="otherPersonInfo" type="Warning" showIcon="true" visible="{= !${view>/isOwn} }"
+				text="{view>/fremdText}" class="sapUiSmallMarginBottom" />
+			<MessageStrip id="hiddenInfo" type="Information" showIcon="true" visible="{= !!${lb>/verborgen} }"
+				text="{view>/verborgenText}" class="sapUiSmallMarginBottom" />
+			<MessageStrip id="loadError" type="Error" showIcon="true" visible="{= !!${view>/error} }" text="{view>/error}" />
+			<MessageStrip id="noAssessment" type="Information" showIcon="true"
+				visible="{= !${view>/error} &amp;&amp; !${view>/busy} &amp;&amp; !${lb>/BeurteilungId} }" text="{i18n>lbKeine}" />
+
+			<VBox id="content" visible="{= !${view>/error} &amp;&amp; !!${lb>/BeurteilungId} }" busy="{view>/busy}" busyIndicatorDelay="0">
+
+				<!-- Ablauf -->
+				<FlexBox id="steps" class="hrCard hrLbSteps" wrap="Wrap" items="{path: 'lb>/schritte', templateShareable: false}">
+					<VBox class="hrLbStep">
+						<customData>
+							<core:CustomData key="zustand" value="{lb>zustand}" writeToDom="true" />
+						</customData>
+						<core:Icon src="{lb>icon}" class="hrLbStepIcon" tooltip="{lb>zustandText}" />
+						<Text text="{lb>titel}" class="hrStepTitle hrLbStepTitle" />
+						<Text text="{lb>sub}" class="hrHint" />
+					</VBox>
+				</FlexBox>
+
+				<l:Grid id="mainGrid" defaultSpan="XL8 L8 M12 S12" hSpacing="0" vSpacing="0" containerQuery="true" class="hrGrid">
+
+					<!-- Linke Spalte: Ziele, Kompetenzen, Rückblick -->
+					<VBox>
+						<layoutData>
+							<l:GridData span="XL8 L8 M12 S12" />
+						</layoutData>
+
+						<VBox id="goalsCard" class="hrCard">
+							<FlexBox justifyContent="SpaceBetween" alignItems="Baseline" wrap="Wrap">
+								<Title id="goalsTitle" text="{lb>/zieleTitel}" level="H2" class="hrCardTitle" />
+								<Text id="openText" text="{lb>/offenText}" visible="{= !${lb>/verborgen} }" class="hrHint" />
+							</FlexBox>
+							<Text text="{i18n>lbKeineZiele}" visible="{= ${lb>/ziele/length} === 0 }" class="hrHint" />
+							<VBox id="goalList" items="{path: 'lb>/ziele', templateShareable: false}">
+								<VBox class="hrLbItem">
+									<FlexBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="hrLbItemHead">
+										<Text text="{lb>Titel}" class="hrStepTitle" />
+										<Text text="{lb>gewichtText}" class="hrHint" />
+									</FlexBox>
+									<ProgressIndicator
+										percentValue="{lb>fortschritt}"
+										displayValue="{lb>fortschrittText}"
+										showValue="true"
+										width="60%"
+										class="hrLbProgress" />
+									<RadioButtonGroup
+										columns="4"
+										selectedIndex="{lb>index}"
+										editable="{view>/canEdit}"
+										visible="{= !${lb>/verborgen} }"
+										select=".onRate"
+										ariaLabelledBy="goalsTitle"
+										class="hrLbScale">
+										<buttons>
+											<RadioButton text="{i18n>lbSkala1}" />
+											<RadioButton text="{i18n>lbSkala2}" />
+											<RadioButton text="{i18n>lbSkala3}" />
+											<RadioButton text="{i18n>lbSkala4}" />
+										</buttons>
+									</RadioButtonGroup>
+								</VBox>
+							</VBox>
+						</VBox>
+
+						<VBox id="competenciesCard" class="hrCard">
+							<Title id="competenciesTitle" text="{i18n>lbKompetenzen}" level="H2" class="hrCardTitle" />
+							<Text text="{i18n>lbKeineKompetenzen}" visible="{= ${lb>/kompetenzen/length} === 0 }" class="hrHint" />
+							<VBox id="competencyList" items="{path: 'lb>/kompetenzen', templateShareable: false}">
+								<FlexBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="hrLbItem">
+									<VBox class="hrLbItemText">
+										<Text text="{lb>Titel}" class="hrStepTitle" />
+										<Text text="{lb>Beschreibung}" class="hrHint" />
+									</VBox>
+									<RadioButtonGroup
+										columns="4"
+										selectedIndex="{lb>index}"
+										editable="{view>/canEdit}"
+										visible="{= !${lb>/verborgen} }"
+										select=".onRate"
+										ariaLabelledBy="competenciesTitle"
+										class="hrLbScale">
+										<buttons>
+											<RadioButton text="{i18n>lbSkala1}" />
+											<RadioButton text="{i18n>lbSkala2}" />
+											<RadioButton text="{i18n>lbSkala3}" />
+											<RadioButton text="{i18n>lbSkala4}" />
+										</buttons>
+									</RadioButtonGroup>
+								</FlexBox>
+							</VBox>
+						</VBox>
+
+						<VBox id="reviewCard" class="hrCard" visible="{= !${lb>/verborgen} }">
+							<Title id="reviewTitle" text="{= ${view>/isOwn} ? ${i18n>lbRueckblickEigen} : ${i18n>lbRueckblickFremd} }" level="H2" class="hrCardTitle" />
+							<Label id="reviewLabel" text="{i18n>lbRueckblickFrage}" labelFor="reviewText" class="hrFieldLabel" />
+							<TextArea
+								id="reviewText"
+								value="{lb>/Rueckblick}"
+								editable="{view>/canEdit}"
+								visible="{= ${view>/canEdit} || !!${lb>/Rueckblick} }"
+								rows="5"
+								width="100%"
+								growing="true"
+								maxLength="2000"
+								showExceededText="true"
+								valueState="{view>/rueckblickState}"
+								valueStateText="{view>/rueckblickStateText}"
+								liveChange=".onReviewChange"
+								ariaLabelledBy="reviewLabel" />
+							<Text id="reviewEmpty" text="{i18n>lbRueckblickLeer}" visible="{= !${view>/canEdit} &amp;&amp; !${lb>/Rueckblick} }" class="hrHint" />
+							<Text text="{i18n>lbRueckblickHinweis}" visible="{view>/canEdit}" class="hrHint sapUiTinyMarginTop" />
+							<MessageStrip id="submitError" type="Error" showIcon="true" visible="{= !!${view>/fehler} }"
+								text="{view>/fehler}" class="sapUiSmallMarginTop" />
+							<MessageStrip id="submittedInfo" type="Success" showIcon="true" visible="{= !!${lb>/Abgegeben} }"
+								text="{lb>/abgegebenText}" class="sapUiSmallMarginTop" />
+							<HBox class="hrButtonRow" visible="{view>/canEdit}">
+								<Button
+									id="submitButton"
+									text="{i18n>lbAbgeben}"
+									type="Emphasized"
+									enabled="{= !${view>/saving} }"
+									press=".onAbgeben" />
+								<Button
+									id="draftButton"
+									text="{i18n>lbEntwurf}"
+									enabled="{= !${view>/saving} }"
+									press=".onEntwurf" />
+							</HBox>
+						</VBox>
+					</VBox>
+
+					<!-- Rechte Spalte: Gespräch, frühere Beurteilungen -->
+					<VBox>
+						<layoutData>
+							<l:GridData span="XL4 L4 M12 S12" />
+						</layoutData>
+
+						<VBox id="meetingCard" class="hrCard">
+							<Title text="{i18n>lbGespraech}" level="H2" class="hrCardTitle" />
+							<HBox alignItems="Center" class="hrLbPerson" visible="{= !!${lb>/Fuehrungskraft} }">
+								<Avatar initials="{lb>/fkInitialen}" displaySize="S" backgroundColor="Accent6" decorative="true" />
+								<VBox>
+									<Text id="meetingManager" text="{lb>/Fuehrungskraft}" class="hrStepTitle" />
+									<Text text="{lb>/FuehrungskraftPlstx}" visible="{= !!${lb>/FuehrungskraftPlstx} }" class="hrHint" />
+								</VBox>
+							</HBox>
+							<Text id="meetingDate" text="{lb>/terminText}" class="sapUiSmallMarginTop" />
+						</VBox>
+
+						<VBox id="historyCard" class="hrCard">
+							<Title text="{i18n>lbFrueher}" level="H2" class="hrCardTitle" />
+							<List
+								id="historyList"
+								items="{path: 'lb>/frueher', templateShareable: false}"
+								noDataText="{i18n>lbFrueherKeine}"
+								showSeparators="Inner"
+								class="hrCompactList">
+								<CustomListItem>
+									<FlexBox justifyContent="SpaceBetween" alignItems="Center" class="hrLbHistoryItem">
+										<VBox>
+											<Text text="{lb>Jahr}" class="hrStepTitle" />
+											<Text text="{lb>sub}" class="hrHint" />
+										</VBox>
+										<Button
+											text="{i18n>lbPdf}"
+											icon="sap-icon://download"
+											type="Transparent"
+											tooltip="{lb>tooltip}"
+											press=".onPdf" />
+									</FlexBox>
+								</CustomListItem>
+							</List>
+						</VBox>
+					</VBox>
+				</l:Grid>
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>
