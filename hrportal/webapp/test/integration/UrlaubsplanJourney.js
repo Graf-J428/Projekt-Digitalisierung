@@ -2,7 +2,7 @@
 
 /**
  * Urlaubsplan / Teamkalender (KAN-75) je Rolle nach Berechtigungsmatrix (KAN-27, KAN-52).
- * Testdaten (AntragSet.json): Max Mustermann Urlaub 29.–30.12.2026 genehmigt (Bemerkung "Zwischen den Jahren"),
+ * Testdaten (AntragSet.json): Max Mustermann Urlaub 29.–30.12.2026 genehmigt (Bemerkung "Kurzurlaub mit Freunden"),
  * Erika Beispiel Urlaub 28.–31.12.2026 → Engpass am 29./30.12.
  */
 sap.ui.define([
@@ -36,7 +36,7 @@ sap.ui.define([
 
 		Then.onTheUrlaubsplanPage.iShouldSeeRowsFor(["Paul Probe (Sie)", "Erika Beispiel", "Max Mustermann"]);
 		Then.onTheUrlaubsplanPage.iShouldSeeTheEngpassHint(true);
-		Then.onTheUrlaubsplanPage.iShouldSeeNoPrivateDetailsFor("Max Mustermann", "Zwischen den Jahren");
+		Then.onTheUrlaubsplanPage.iShouldSeeNoPrivateDetailsFor("Max Mustermann", "Kurzurlaub mit Freunden");
 
 		Then.iTeardownMyApp();
 	});
@@ -49,7 +49,7 @@ sap.ui.define([
 		When.onTheUrlaubsplanPage.iOpenTheEntry("Max Mustermann (Sie)", 2026, 12, 29);
 
 		Then.onTheUrlaubsplanPage.iShouldSeeDetails("29.12. – 30.12.2026", "Genehmigt");
-		Then.onTheUrlaubsplanPage.iShouldSeeTheRemark(true, "Zwischen den Jahren");
+		Then.onTheUrlaubsplanPage.iShouldSeeTheRemark(true, "Kurzurlaub mit Freunden");
 
 		Then.iTeardownMyApp();
 	});
@@ -75,7 +75,7 @@ sap.ui.define([
 		When.onTheUrlaubsplanPage.iOpenTheEntry("Paul Probe (Sie)", 2027, 1, 4);
 
 		Then.onTheUrlaubsplanPage.iShouldSeeDetails("04.01. – 08.01.2027", "In Prüfung");
-		Then.onTheUrlaubsplanPage.iShouldSeeTheRemark(true, "6.1. ist Feiertag");
+		Then.onTheUrlaubsplanPage.iShouldSeeTheRemark(true, "Winterurlaub");
 
 		Then.iTeardownMyApp();
 	});

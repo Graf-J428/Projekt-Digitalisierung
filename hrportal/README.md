@@ -79,6 +79,14 @@ Testdaten ändern oder ergänzen: JSON-Dateien in `webapp/localService/mainServi
 (`StammdatenSet.json`, `UserInfoSet.json`, `AntragSet.json`, `KontingentSet.json`), Feldnamen genau wie in `metadata.xml`. Datumswerte im Format
 `"/Date(<Millisekunden seit 1970, UTC>)/"`. Den Aufbau des Service beschreibt `docs/07-odata-service.md`.
 
+**Testdaten in der aktuellen Woche:** Die Testdaten sind auf die Woche ab 07.12.2026 ausgelegt (letzte Zeitbuchungen
+Fr 04.12.). Damit eine Vorführung später (z. B. im Januar 2027) nicht mit leeren Wochen beginnt, rückt der Mockserver
+bei `?mock=true` alle Datumswerte von Anträgen, Zeitbuchungen, Zeitkorrekturen, Gleitzeitkonto und Verzeichnis-Status
+um ganze Wochen nach vorn, bis diese Woche die aktuelle ist (`webapp/localService/Testdatenzeitraum.js`).
+Wochentage bleiben gleich; Buchungen, die dadurch auf einen Feiertag fallen, werden zu Feiertagen, Antragstage werden
+neu gezählt. Die JSON-Dateien selbst bleiben unverändert, die OPA-Tests laufen immer mit den unverschobenen Daten.
+Unverschoben starten (z. B. zum Vergleich mit dem Entwurf): `index.html?mock=true&original=true`.
+
 Wenn der echte Service fertig ist: dessen `$metadata` als `metadata.xml` übernehmen und den Servicenamen
 in `manifest.json` (`dataSources.mainService.uri`) anpassen – an anderen Stellen steht er nicht.
 
