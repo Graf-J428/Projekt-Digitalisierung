@@ -107,7 +107,7 @@ Session-Timeout lokal testen: `npm run start-noflp` und dann `index.html?timeout
 | `#/profil` | Meine Daten (Anzeige; Daten aus `StammdatenSet`) | `portal/07-meine-daten-ess` |
 | `#/genehmigungen` | Genehmigungen (offene Abwesenheitsanträge und Zeitkorrekturen entscheiden; Führungskraft: Team, Personalabteilung: alle) | `portal/08-genehmigungen-mss` |
 | `#/assistent` | Assistent | `portal/09-assistent-chatbot` |
-| `#/leistungsbeurteilungen` | Leistungsbeurteilungen | `portal/10-leistungsbeurteilungen` |
+| `#/leistungsbeurteilungen` | Leistungsbeurteilungen (Ablauf, Selbsteinschätzung von Zielen und Kompetenzen, Rückblick, Gesprächstermin, frühere als PDF; Führungskraft: Team, Personalabteilung: alle – nur lesen, fremde Entwürfe verborgen) | `portal/10-leistungsbeurteilungen` |
 | `#/reisekosten` | Reisekosten | `portal/11-reisekosten` |
 | `#/kein-zugriff` | Keine Berechtigung | – |
 

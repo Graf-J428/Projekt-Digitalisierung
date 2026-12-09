@@ -1,0 +1,15 @@
+// Cloudflare Workers Builds: veröffentlicht die Projekt-Webseite (website/) als statische Assets.
+// Entspricht dem, was Wrangler bisher ohne Konfiguration automatisch erkannt hat (Autoconfig, Produktion auf main).
+// "previews" ist nötig, damit die Vorschau-Builds der Pull Requests ("npx wrangler preview") laufen.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "projekt-digitalisierung",
+	"compatibility_date": "2026-12-07",
+	"observability": {
+		"enabled": true
+	},
+	"assets": {
+		"directory": "website"
+	},
+	"previews": {}
+}

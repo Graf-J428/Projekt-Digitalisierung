@@ -271,7 +271,7 @@
         },
         "leistungsbeurteilungen": {
           "id": "leistungsbeurteilungen",
-          "name": "Placeholder",
+          "name": "Leistungsbeurteilungen",
           "parent": "shell",
           "controlId": "shellContent",
           "controlAggregation": "pages"
