@@ -35,7 +35,7 @@
 					id="personSelect"
 					width="22rem"
 					items="{path: 'view>/personen', templateShareable: false}"
-					selectedKey="{view>/selectedPernr}"
+					selectedKey="{path: 'view>/selectedPernr', mode: 'OneWay'}"
 					change=".onPersonChange"
 					ariaLabelledBy="personSelectLabel">
 					<core:Item key="{view>Pernr}" text="{view>Name}" />

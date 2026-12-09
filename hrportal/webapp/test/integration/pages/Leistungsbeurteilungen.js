@@ -146,15 +146,26 @@ sap.ui.define([
 			assertions: {
 
 				iShouldSeeTheAssessmentOf: function (sJahr, sPernr) {
+					var sZustand = "Seite nicht gefunden";
 					return this.waitFor({
 						id: "page",
 						viewName: sViewName,
 						check: function (oPage) {
-							return geladen(oPage) && oPage.getModel("lb").getProperty("/Jahr") === sJahr &&
-								oPage.getModel("view").getProperty("/selectedPernr") === sPernr;
+							var oView = oPage.getModel("view"), oLb = oPage.getModel("lb");
+							// Zustand merken, damit eine Zeitüberschreitung zeigt, woran es hing
+							sZustand = JSON.stringify({
+								ownPernr: oView.getProperty("/ownPernr"), selectedPernr: oView.getProperty("/selectedPernr"),
+								busy: oView.getProperty("/busy"), saving: oView.getProperty("/saving"), error: oView.getProperty("/error"),
+								BeurteilungId: oLb.getProperty("/BeurteilungId"), Jahr: oLb.getProperty("/Jahr")
+							});
+							return geladen(oPage) && oLb.getProperty("/Jahr") === sJahr &&
+								oView.getProperty("/selectedPernr") === sPernr;
 						},
 						success: function () {
 							Opa5.assert.ok(true, "Beurteilung " + sJahr + " von " + sPernr);
+						},
+						error: function () {
+							Opa5.assert.ok(false, "Zustand der Seite: " + sZustand);
 						},
 						errorMessage: "Beurteilung " + sJahr + " von " + sPernr + " nicht angezeigt"
 					});

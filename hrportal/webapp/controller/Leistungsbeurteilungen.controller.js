@@ -80,6 +80,11 @@ sap.ui.define([
 			var oView = this._model("view");
 			var oModel = this.getOwnerComponent().getModel();
 			var bOwn = sPernr === oView.getProperty("/ownPernr");
+			// Jeder Ladevorgang bekommt eine Nummer: Antworten älterer Vorgänge werden verworfen (Personenwechsel)
+			var iLauf = this._iLauf = (this._iLauf || 0) + 1;
+			var fnAktuell = function () {
+				return iLauf === this._iLauf;
+			}.bind(this);
 			oView.setProperty("/selectedPernr", sPernr);
 			oView.setProperty("/selectedName", sName || "");
 			oView.setProperty("/isOwn", bOwn);
@@ -94,7 +99,7 @@ sap.ui.define([
 				var oAktuelle = Leistung.aktuelle(aBeurteilungen);
 				var pPunkte = oAktuelle ? LeistungService.getPunkte(oModel, oAktuelle.BeurteilungId) : Promise.resolve([]);
 				return pPunkte.then(function (aPunkte) {
-					if (sPernr !== oView.getProperty("/selectedPernr")) {
+					if (!fnAktuell()) {
 						return; // inzwischen andere Person gewählt
 					}
 					oView.setProperty("/error", "");
@@ -102,11 +107,11 @@ sap.ui.define([
 					this._render(oAktuelle, aPunkte, bOwn);
 				}.bind(this));
 			}.bind(this)).catch(function () {
-				if (sPernr === oView.getProperty("/selectedPernr")) {
+				if (fnAktuell()) {
 					oView.setProperty("/error", this._text("lbErrorLoad"));
 				}
 			}.bind(this)).finally(function () {
-				if (sPernr === oView.getProperty("/selectedPernr")) {
+				if (fnAktuell()) {
 					oView.setProperty("/busy", false);
 				}
 			});
