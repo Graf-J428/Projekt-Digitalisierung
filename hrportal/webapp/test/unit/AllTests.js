@@ -9,7 +9,8 @@ sap.ui.define([
 	"de/hsrm/hrportal/test/unit/model/Verzeichnis",
 	"de/hsrm/hrportal/test/unit/model/Zeit",
 	"de/hsrm/hrportal/test/unit/model/Zeitauswertung",
-	"de/hsrm/hrportal/test/unit/model/Leistung"
+	"de/hsrm/hrportal/test/unit/model/Leistung",
+	"de/hsrm/hrportal/test/unit/localService/Testdatenzeitraum"
 ], function () {
 	"use strict";
 });
