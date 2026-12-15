@@ -7,11 +7,13 @@
  *
  * Gestartet wird er von init.js (Adresse mit ?mock=true, z. B. über "npm run start-mock")
  * und von den OPA-Tests (test/integration/arrangements/Startup.js).
+ * Für die Vorführung rückt init.js die Testdaten in die aktuelle Woche (Testdatenzeitraum.js), die OPA-Tests nicht.
  * Läuft komplett im Browser → funktioniert auch auf einer statischen Webseite (KAN-68).
  */
 sap.ui.define([
-	"sap/ui/core/util/MockServer"
-], function (MockServer) {
+	"sap/ui/core/util/MockServer",
+	"./Testdatenzeitraum"
+], function (MockServer, Testdatenzeitraum) {
 	"use strict";
 
 	var oMockServer = null;
@@ -120,6 +122,7 @@ sap.ui.define([
 		 * Startet den Mockserver (mehrfacher Aufruf schadet nicht).
 		 * @param {object} [oOptions] Optionen
 		 * @param {number} [oOptions.delay=300] Antwortzeit in ms, damit Ladeanzeigen sichtbar werden
+		 * @param {boolean} [oOptions.aktuelleWoche=false] Testdaten in die aktuelle Woche verschieben (Vorführung)
 		 * @returns {Promise} erfüllt, sobald der Mockserver Anfragen beantwortet
 		 */
 		init: function (oOptions) {
@@ -149,6 +152,25 @@ sap.ui.define([
 					// Nur echte Testdaten, keine erfundenen Zufallswerte
 					bGenerateMissingMockData: false
 				});
+
+				// Vorführung: Testdaten so verschieben, dass sie in der aktuellen Woche enden (nicht in den OPA-Tests)
+				if (mOptions.aktuelleWoche) {
+					var iWochen = Testdatenzeitraum.wochen(new Date());
+					var mSets = {};
+					["AntragSet", "KontingentSet", "VerzeichnisSet", "ZeitbuchungSet", "ZeitkontoSet", "ZeitkorrekturSet"]
+						.forEach(function (sSet) {
+							mSets[sSet] = oMockServer.getEntitySetData(sSet) || [];
+						});
+					Testdatenzeitraum.verschiebe(mSets, iWochen);
+					Object.keys(mSets).forEach(function (sSet) {
+						oMockServer.setEntitySetData(sSet, mSets[sSet]);
+					});
+					if (iWochen) {
+						// eslint-disable-next-line no-console
+						console.info("[HR-Portal] Testdaten um " + iWochen + " Wochen in die aktuelle Woche verschoben" +
+							" (unverschoben: ?mock=true&original=true)");
+					}
+				}
 
 				// Testdaten wie im echten System: genehmigter Urlaub verringert den Resturlaub.
 				// Im SAP-Modus macht das das Backend (IT2001/IT2006, KAN-66) – hier nur zum Durchspielen.

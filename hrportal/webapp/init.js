@@ -2,7 +2,8 @@
  * Startdatei der App (wird in index.html über data-sap-ui-on-init geladen).
  *
  * Entscheidet, woher die Daten kommen (KAN-100):
- * - Adresse mit ?mock=true  → Testdaten-Modus: erst den Mockserver starten (localService/mockserver.js)
+ * - Adresse mit ?mock=true  → Testdaten-Modus: erst den Mockserver starten (localService/mockserver.js),
+ *                             Testdaten in die aktuelle Woche verschoben (&original=true: unverschoben)
  * - sonst                   → SAP-Modus: Daten kommen über den Proxy aus SAP (ui5.yaml)
  * Danach wird die App gestartet (sap/ui/core/ComponentSupport liest das <div data-sap-ui-component>).
  *
@@ -11,7 +12,8 @@
 sap.ui.define([], function () {
 	"use strict";
 
-	var bMock = new URLSearchParams(window.location.search).get("mock") === "true";
+	var oParams = new URLSearchParams(window.location.search);
+	var bMock = oParams.get("mock") === "true";
 
 	function startApp() {
 		sap.ui.require(["sap/ui/core/ComponentSupport"]);
@@ -23,7 +25,7 @@ sap.ui.define([], function () {
 	}
 
 	sap.ui.require(["de/hsrm/hrportal/localService/mockserver"], function (mockserver) {
-		mockserver.init().then(startApp, function (oError) {
+		mockserver.init({ aktuelleWoche: oParams.get("original") !== "true" }).then(startApp, function (oError) {
 			// eslint-disable-next-line no-console
 			console.error("[HR-Portal] Mockserver konnte nicht gestartet werden – App startet ohne Testdaten.", oError);
 			startApp();
