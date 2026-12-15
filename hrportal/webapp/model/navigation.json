@@ -13,7 +13,7 @@
 				{ "key": "urlaubsplan", "textKey": "navUrlaubsplan", "icon": "sap-icon://calendar", "permission": "urlaub", "mockup": "04-urlaubsplan", "ticket": "KAN-75" },
 				{ "key": "abwesenheiten", "textKey": "navAbwesenheiten", "icon": "sap-icon://general-leave-request", "permission": "urlaub", "mockup": "05-abwesenheiten", "ticket": "KAN-72" },
 				{ "key": "zeiterfassung", "textKey": "navZeiterfassung", "icon": "sap-icon://history", "permission": "zeiten", "mockup": "06-zeiterfassung", "ticket": "KAN-76" },
-				{ "key": "leistungsbeurteilungen", "textKey": "navLeistungsbeurteilungen", "icon": "sap-icon://favorite", "permission": "leistung", "mockup": "10-leistungsbeurteilungen", "ticket": "" },
+				{ "key": "leistungsbeurteilungen", "textKey": "navLeistungsbeurteilungen", "icon": "sap-icon://favorite", "permission": "leistung", "mockup": "10-leistungsbeurteilungen", "ticket": "KAN-108" },
 				{ "key": "reisekosten", "textKey": "navReisekosten", "icon": "sap-icon://suitcase", "permission": "reisekosten", "mockup": "11-reisekosten", "ticket": "" }
 			]
 		},

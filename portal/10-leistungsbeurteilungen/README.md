@@ -20,4 +20,6 @@ Jährliche Beurteilung aus Sicht der Beschäftigten.
 ## Stand
 
 - [x] Mockup (`mockup/`)
-- [ ] Code
+- [x] Code: Ablauf, Ziele und Kompetenzen mit vierstufiger Selbsteinschätzung, Rückblick (Entwurf speichern, abgeben), Gesprächstermin, frühere Beurteilungen als PDF; Führungskraft sieht das Team, Personalabteilung alle – nur lesen, Selbsteinschätzung und Rückblick erst nach der Abgabe – `hrportal/webapp/view/Leistungsbeurteilungen.view.xml`, Route `#/leistungsbeurteilungen` (KAN-108)
+- Regeln in `model/Leistung.js`, Daten in `model/LeistungService.js` (OData `BeurteilungSet`, `BeurteilungPunktSet`), PDF in `model/Beurteilungsbericht.js`
+- Bewusst weggelassen: „Termin vorschlagen“ (nicht im Ticket; den Termin legt die Führungskraft fest)
